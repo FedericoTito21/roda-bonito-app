@@ -6,14 +6,18 @@ import { useAuth } from "../context/AuthContext";
 import { POSICIONES, ROLE_LABEL, ROLE_BADGE, TIPO_BADGE } from "../utils/constants";
 import { BLOQUE_CLASE, bloqueDe } from "../utils/posicionBloques";
 import { usePartidosJugados } from "../hooks/usePartidosJugados";
+import { FILTROS_PARTIDO, pasaFiltro } from "../utils/partido";
 import SubirFoto from "../components/SubirFoto";
 import PageHeader from "../components/PageHeader";
+import NoEncontrado from "../components/NoEncontrado";
 
 export default function JugadorFicha() {
   const { uid } = useParams();
   const { user, role } = useAuth();
-  const [jugador, setJugador] = useState(null);
+  // undefined = cargando · null = no existe
+  const [jugador, setJugador] = useState(undefined);
   const [editando, setEditando] = useState(false);
+  const [filtro, setFiltro] = useState("todos");
   const { partidos, loading: partidosLoading } = usePartidosJugados();
 
   useEffect(() => {
@@ -23,12 +27,13 @@ export default function JugadorFicha() {
     return unsub;
   }, [uid]);
 
-  if (!jugador) return <div className="page">Cargando…</div>;
+  if (jugador === undefined) return <div className="page">Cargando…</div>;
+  if (jugador === null) return <NoEncontrado titulo="Jugador no encontrado" texto="Esta ficha no existe o fue borrada." icono="bi-person-x" />;
 
   const esPropia = user?.uid === uid;
   const puedeEditar = esPropia || role === "admin";
 
-  const historial = partidos.filter((e) => e.participantes.includes(uid));
+  const historial = partidos.filter((e) => e.participantes.includes(uid) && pasaFiltro(e, filtro));
   const resultados = historial.reduce(
     (acc, e) => {
       if (e.marcador) acc[e.marcador.resultado]++;
@@ -89,6 +94,20 @@ export default function JugadorFicha() {
           </button>
         )}
       </div>
+
+      {jugador.isPlayer && (
+        <div className="filter-bar mb-3">
+          {FILTROS_PARTIDO.map((f) => (
+            <button
+              key={f.valor}
+              className={`filter-chip ${filtro === f.valor ? "active" : ""}`}
+              onClick={() => setFiltro(f.valor)}
+            >
+              {f.label}
+            </button>
+          ))}
+        </div>
+      )}
 
       {jugador.isPlayer && (
         <div className="stat-grid">
@@ -323,6 +342,7 @@ function EditarFicha({ jugador, esAdminEditandoOtro, onCancel, onSaved }) {
               <option value="admin">Admin</option>
               <option value="entrenador">Entrenador</option>
               <option value="capitan">Capitán</option>
+              <option value="capitan_entrenador">Capitán · Entrenador (juega)</option>
               <option value="jugador">Jugador</option>
             </select>
           </div>

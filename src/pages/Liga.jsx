@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { addDoc, collection, onSnapshot, query, serverTimestamp, where } from "firebase/firestore";
 import { db } from "../firebase";
 import { useAuth } from "../context/AuthContext";
 import PageHeader from "../components/PageHeader";
-import { escudoDe, esPropio, nombreEquipo } from "../utils/liga";
+import EscudoEquipo from "../components/EscudoEquipo";
+import { esPropio, nombreEquipo, rutaEquipo } from "../utils/liga";
 
 function formatActualizado(ts) {
   if (!ts?.toDate) return "";
@@ -145,7 +147,7 @@ function Competicion({ comp }) {
                     <td>
                       <div className="d-flex align-items-center gap-2 min-w-0">
                         <EscudoEquipo nombre={f.equipo} src={f.escudo} />
-                        <span className="liga-equipo">{nombreEquipo(f.equipo)}</span>
+                        <Link to={rutaEquipo(f.equipo)} className="liga-equipo text-reset">{nombreEquipo(f.equipo)}</Link>
                       </div>
                     </td>
                     <td className="text-center">{f.pj}</td>
@@ -235,13 +237,13 @@ function ListaPartidos({ partidos }) {
       {partidos.map((p, i) => (
         <li key={i} className={esPropio(p.local) || esPropio(p.visitante) ? "propio" : ""}>
           <div className="jornada-equipo local">
-            <span>{nombreEquipo(p.local)}</span>
+            <Link to={rutaEquipo(p.local)} className="text-reset">{nombreEquipo(p.local)}</Link>
             <EscudoEquipo nombre={p.local} src={p.escudoLocal} />
           </div>
           <div className={`jornada-res ${p.resultado ? "" : "pendiente"}`}>{p.resultado || "vs"}</div>
           <div className="jornada-equipo">
             <EscudoEquipo nombre={p.visitante} src={p.escudoVisitante} />
-            <span>{nombreEquipo(p.visitante)}</span>
+            <Link to={rutaEquipo(p.visitante)} className="text-reset">{nombreEquipo(p.visitante)}</Link>
           </div>
           {(p.fecha || p.campo) && (
             <div className="jornada-fecha">
@@ -281,7 +283,9 @@ function NuestrosPartidos({ jornadas }) {
                 <span className="jornada-num">J{j.numero}</span>
                 <EscudoEquipo nombre={rival} src={local ? p.escudoVisitante : p.escudoLocal} />
                 <div className="flex-fill min-w-0">
-                  <div className="fw-semibold text-truncate">{local ? "vs" : "en"} {nombreEquipo(rival)}</div>
+                  <div className="fw-semibold text-truncate">
+                    {local ? "vs" : "en"} <Link to={rutaEquipo(rival)} className="text-reset">{nombreEquipo(rival)}</Link>
+                  </div>
                   <div className="text-muted small">{p.fecha}{p.campo && ` · ${p.campo}`}</div>
                 </div>
                 {chip || <span className="text-muted small">Por jugar</span>}
@@ -292,13 +296,6 @@ function NuestrosPartidos({ jornadas }) {
       </ul>
     </section>
   );
-}
-
-function EscudoEquipo({ nombre, src }) {
-  const [roto, setRoto] = useState(false);
-  const url = escudoDe(nombre) || src;
-  if (!url || roto) return <span className="liga-escudo vacio"><i className="bi bi-shield-fill" /></span>;
-  return <img className="liga-escudo" src={url} alt="" loading="lazy" onError={() => setRoto(true)} />;
 }
 
 function Dato({ valor, label, destacado }) {

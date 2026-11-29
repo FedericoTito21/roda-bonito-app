@@ -1788,7 +1788,8 @@
   min-width: 0;
 }
 
-.jornada-equipo span {
+.jornada-equipo span,
+.jornada-equipo a {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1896,7 +1897,8 @@
   .liga-dato span {
     font-size: 1.2rem;
   }
-  .jornada-equipo span {
+  .jornada-equipo span,
+  .jornada-equipo a {
     white-space: normal;
     display: -webkit-box;
     -webkit-line-clamp: 2;
@@ -2266,4 +2268,81 @@
   background: #197a42;
   border-color: #197a42;
   color: white;
+}
+
+/* ===== Perfil de equipo rival ===== */
+.equipo-head {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-bottom: 20px;
+}
+
+.equipo-nombre {
+  font-size: clamp(1.6rem, 5vw, 2.4rem);
+  text-transform: uppercase;
+  line-height: 1.05;
+  margin: 0 0 8px;
+  overflow-wrap: anywhere;
+}
+
+.equipo-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.equipo-tag {
+  font-size: 12px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 20px;
+  color: white;
+  background: var(--red);
+}
+
+.equipo-tag.tipo-copa {
+  background: #6d3fc0;
+}
+
+.equipo-forma {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.equipo-forma small {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #9a97a0;
+  margin-right: 4px;
+}
+
+.forma-dot {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  font-size: 11px;
+  font-weight: 700;
+  color: white;
+}
+
+@media (max-width: 767.98px) {
+  .equipo-forma {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 480px) {
+  .equipo-head {
+    gap: 12px;
+  }
+  .equipo-head .escudo {
+    width: 64px !important;
+    height: 64px !important;
+  }
 }

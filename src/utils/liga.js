@@ -43,3 +43,8 @@ export function nombreEquipo(nombre) {
     })
     .join(" ");
 }
+
+// Identificador de equipo para la URL de su perfil (/equipo/:slug).
+export const slugEquipo = (nombre) => normalizar(nombre).replace(/ /g, "-");
+
+export const rutaEquipo = (nombre) => (esPropio(nombre) ? "/plantilla" : `/equipo/${slugEquipo(nombre)}`);

@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useState } from "react";
 import { onAuthStateChanged, signInWithEmailAndPassword, signOut } from "firebase/auth";
 import { doc, onSnapshot, setDoc } from "firebase/firestore";
 import { auth, db } from "../firebase";
+import { esCapitan, esEntrenador } from "../utils/constants";
 
 const ADMIN_EMAIL = "federicomathias@gmail.com";
 
@@ -57,7 +58,7 @@ export function AuthProvider({ children }) {
 
   const role = perfil?.role || null;
   const isPlayer = !!perfil?.isPlayer;
-  const isStaff = role === "admin" || role === "entrenador" || role === "capitan";
+  const isStaff = role === "admin" || esEntrenador(role) || esCapitan(role);
   const perfilIncompleto = isPlayer && perfil && perfil.perfilCompleto === false;
   const loading = authLoading || (!!user && perfilLoading);
 

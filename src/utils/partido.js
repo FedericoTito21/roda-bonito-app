@@ -75,6 +75,35 @@ export function marcador(e) {
   };
 }
 
+// Si el partido tiene acta, el acta manda: resultado, estado jugado y goles/tarjetas de nuestros jugadores.
+// Las asistencias no están en el acta: se usan las del acta si el equipo las indicó, si no las de la web.
+export function aplicarActa(e) {
+  const acta = ACTAS[e.id];
+  if (!acta) return e;
+  const propioLocal = /roda\s+bonito/i.test(acta.local.nombre);
+  const nos = propioLocal ? acta.local : acta.visitante;
+  const ellos = propioLocal ? acta.visitante : acta.local;
+  const stats = { ...(e.stats || {}) };
+  for (const j of nos.jugadores) {
+    if (!j.uid) continue;
+    const previo = stats[j.uid] || {};
+    stats[j.uid] = {
+      ...previo,
+      goles: j.goles || 0,
+      amarillas: j.amarillas || 0,
+      rojas: j.rojas || 0,
+      asistencias: j.asistencias ?? previo.asistencias ?? 0,
+    };
+  }
+  return {
+    ...e,
+    estado: e.estado === "cancelado" ? e.estado : "jugado",
+    resultadoLocal: nos.goles,
+    resultadoRival: ellos.goles,
+    stats,
+  };
+}
+
 export function esPartido(e) {
   return e.tipo === "oficial" || e.tipo === "copa" || e.tipo === "amistoso";
 }
@@ -115,4 +144,19 @@ export function resumenTemporada(eventos) {
     else r.d++;
   });
   return r;
+}
+
+// Filtros por competición. "Oficiales" agrupa liga y copa.
+export const FILTROS_PARTIDO = [
+  { valor: "todos", label: "Todos" },
+  { valor: "oficiales", label: "Oficiales" },
+  { valor: "oficial", label: "Liga" },
+  { valor: "copa", label: "Copa" },
+  { valor: "amistoso", label: "Amistosos" },
+];
+
+export function pasaFiltro(e, filtro) {
+  if (filtro === "todos") return true;
+  if (filtro === "oficiales") return e.tipo === "oficial" || e.tipo === "copa";
+  return e.tipo === filtro;
 }

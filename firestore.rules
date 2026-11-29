@@ -10,8 +10,8 @@ service cloud.firestore {
         : null;
     }
     function isAdmin() { return miRol() == 'admin'; }
-    function isEntrenador() { return miRol() == 'entrenador'; }
-    function isCapitan() { return miRol() == 'capitan'; }
+    function isEntrenador() { return miRol() in ['entrenador', 'capitan_entrenador']; }
+    function isCapitan() { return miRol() in ['capitan', 'capitan_entrenador']; }
     function isStaff() { return isAdmin() || isEntrenador() || isCapitan(); }
 
     match /usuarios/{uid} {

@@ -18,7 +18,7 @@ import Pitch from "../components/Pitch";
 import LineupBuilder from "../components/LineupBuilder";
 import CompartirAlineacion from "../components/CompartirAlineacion";
 import { TIPO_LABEL } from "../utils/constants";
-import { esPartido, hoyISO, tituloEvento } from "../utils/partido";
+import { aplicarActa, esPartido, hoyISO, tituloEvento } from "../utils/partido";
 import PageHeader from "../components/PageHeader";
 
 export default function Pizarra() {
@@ -39,7 +39,7 @@ export default function Pizarra() {
   useEffect(() => {
     if (!user) return;
     const unsub = onSnapshot(query(collection(db, "eventos"), orderBy("fecha", "asc")), (snap) => {
-      setEventos(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
+      setEventos(snap.docs.map((d) => aplicarActa({ id: d.id, ...d.data() })));
     });
     return unsub;
   }, [user]);

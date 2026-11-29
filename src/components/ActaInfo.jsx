@@ -1,12 +1,13 @@
 import { Link } from "react-router-dom";
 import Escudo from "./Escudo";
+import { rutaEquipo } from "../utils/liga";
 
 function Equipo({ equipo, usuariosById }) {
   return (
     <div className="acta-equipo">
       <div className="acta-equipo-head">
         <Escudo nombre={equipo.nombre} size={36} />
-        <span className="acta-equipo-nombre">{equipo.nombre}</span>
+        <Link to={rutaEquipo(equipo.nombre)} className="acta-equipo-nombre text-reset">{equipo.nombre}</Link>
         <span className="acta-equipo-goles">{equipo.goles}</span>
       </div>
       <ul className="acta-jugadores">
@@ -25,6 +26,12 @@ function Equipo({ equipo, usuariosById }) {
                   {j.goles > 1 && j.goles}
                 </span>
               )}
+              {j.asistencias > 0 && (
+                <span className="acta-evento text-muted" title={`${j.asistencias} asistencia${j.asistencias > 1 ? "s" : ""}`}>
+                  <i className="bi bi-share" />
+                  {j.asistencias > 1 && j.asistencias}
+                </span>
+              )}
               {j.amarillas > 0 && <span className="card-ico amarilla" title="Tarjeta amarilla" />}
               {j.rojas > 0 && <span className="card-ico roja" title="Tarjeta roja" />}
             </li>
@@ -35,7 +42,8 @@ function Equipo({ equipo, usuariosById }) {
         <div className="acta-extra"><b>No jugaron:</b> {equipo.noJugaron.join(", ")}</div>
       )}
       <div className="acta-extra">
-        <b>Delegado:</b> {equipo.delegado} · <b>Entrenador:</b> {equipo.entrenador}
+        <b>Delegado:</b> {equipo.delegado}
+        {equipo.entrenador && <> · <b>Entrenador:</b> {equipo.entrenador}</>}
       </div>
     </div>
   );

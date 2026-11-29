@@ -10,8 +10,9 @@ import { buildWaText, waUrl } from "../utils/whatsapp";
 import DisponibilidadControl, { DispBotones } from "../components/DisponibilidadControl";
 import Matchup from "../components/Matchup";
 import ActaInfo from "../components/ActaInfo";
+import NoEncontrado from "../components/NoEncontrado";
 import { ACTAS } from "../data/actas";
-import { formatLarga, marcador, participantesDe, textoCuentaAtras, tituloEvento } from "../utils/partido";
+import { aplicarActa, formatLarga, marcador, participantesDe, textoCuentaAtras, tituloEvento } from "../utils/partido";
 import Pitch from "../components/Pitch";
 import LineupBuilder from "../components/LineupBuilder";
 import CompartirAlineacion from "../components/CompartirAlineacion";
@@ -25,12 +26,13 @@ export default function EventoDetalle() {
   const { id } = useParams();
   const { user, isStaff, isPlayer, loading: authLoading } = useAuth();
   const { usuarios, jugadores } = useUsuarios();
-  const [evento, setEvento] = useState(null);
+  // undefined = cargando · null = no existe
+  const [evento, setEvento] = useState(undefined);
   const [disponibilidad, setDisponibilidad] = useState([]);
 
   useEffect(() => {
     const unsub = onSnapshot(doc(db, "eventos", id), (snap) => {
-      setEvento(snap.exists() ? { id: snap.id, ...snap.data() } : null);
+      setEvento(snap.exists() ? aplicarActa({ id: snap.id, ...snap.data() }) : null);
     });
     return unsub;
   }, [id]);
@@ -45,7 +47,8 @@ export default function EventoDetalle() {
   const esPartido = evento?.tipo !== "entrenamiento";
 
   if (authLoading) return <div className="page">Cargando…</div>;
-  if (!evento) return <div className="page">Cargando…</div>;
+  if (evento === undefined) return <div className="page">Cargando…</div>;
+  if (evento === null) return <NoEncontrado titulo="Partido no encontrado" texto="Este evento no existe o fue borrado." icono="bi-calendar-x" />;
 
   const puedeGestionar = isStaff; // admin, entrenador, capitan
   const jugadoresById = Object.fromEntries(usuarios.map((u) => [u.id, u]));
@@ -85,7 +88,7 @@ export default function EventoDetalle() {
           )}
         </div>
         {esPartido ? (
-          <Matchup evento={evento} size={76} />
+          <Matchup evento={evento} size={76} enlaces />
         ) : (
           <h1 className="text-white text-center mb-0"><i className="bi bi-stopwatch me-2" />Entrenamiento</h1>
         )}

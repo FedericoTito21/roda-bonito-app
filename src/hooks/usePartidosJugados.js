@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
-import { collection, getDocs, onSnapshot, query, where } from "firebase/firestore";
+import { collection, getDocs, onSnapshot } from "firebase/firestore";
 import { db } from "../firebase";
-import { esPartido, marcador, participantesDe } from "../utils/partido";
+import { aplicarActa, esPartido, marcador, participantesDe } from "../utils/partido";
 
 // Partidos (oficiales y amistosos) ya jugados, del más reciente al más antiguo,
 // cada uno con `participantes` y `marcador` resueltos.
@@ -11,9 +11,12 @@ export function usePartidosJugados() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const q = query(collection(db, "eventos"), where("estado", "==", "jugado"));
-    return onSnapshot(q, (snap) => {
-      setEventos(snap.docs.map((d) => ({ id: d.id, ...d.data() })).filter(esPartido));
+    return onSnapshot(collection(db, "eventos"), (snap) => {
+      setEventos(
+        snap.docs
+          .map((d) => aplicarActa({ id: d.id, ...d.data() }))
+          .filter((e) => e.estado === "jugado" && esPartido(e))
+      );
       setLoading(false);
     });
   }, []);

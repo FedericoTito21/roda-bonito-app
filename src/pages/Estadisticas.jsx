@@ -2,24 +2,20 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useUsuarios } from "../hooks/useUsuarios";
 import { usePartidosJugados } from "../hooks/usePartidosJugados";
-import { resumenTemporada } from "../utils/partido";
+import { FILTROS_PARTIDO, pasaFiltro, resumenTemporada } from "../utils/partido";
 import { TIPO_BADGE, TIPO_LABEL } from "../utils/constants";
 import PageHeader from "../components/PageHeader";
 import Escudo from "../components/Escudo";
 
-const FILTROS = [
-  { valor: "oficial", label: "Liga" },
-  { valor: "copa", label: "Copa" },
-  { valor: "amistoso", label: "Amistosos" },
-  { valor: "todos", label: "Todos" },
-];
+// "Todos" al final: por defecto se ven los oficiales.
+const FILTROS = [...FILTROS_PARTIDO.slice(1), FILTROS_PARTIDO[0]];
 
 export default function Estadisticas() {
   const { usuarios } = useUsuarios();
   const { partidos, loading } = usePartidosJugados();
-  const [filtro, setFiltro] = useState("oficial");
+  const [filtro, setFiltro] = useState("oficiales");
 
-  const visibles = partidos.filter((e) => filtro === "todos" || e.tipo === filtro);
+  const visibles = partidos.filter((e) => pasaFiltro(e, filtro));
   const t = resumenTemporada(visibles);
 
   const acumulado = {};
@@ -96,7 +92,7 @@ export default function Estadisticas() {
                         <div className="fw-semibold text-truncate">vs {e.rival}</div>
                         <div className="text-muted small">
                           {e.fecha} · {e.local ? "Local" : "Visitante"}
-                          {filtro === "todos" && (
+                          {(filtro === "todos" || filtro === "oficiales") && (
                             <span className={`tipo-dot d-inline-block ms-2 ${TIPO_BADGE[e.tipo]}`} title={TIPO_LABEL[e.tipo]} />
                           )}
                         </div>

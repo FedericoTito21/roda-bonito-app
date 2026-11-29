@@ -4,7 +4,7 @@ import { collection, limit, onSnapshot, orderBy, query, where } from "firebase/f
 import { esPropio } from "../utils/liga";
 import { db } from "../firebase";
 import { TIPO_LABEL, TIPO_BADGE } from "../utils/constants";
-import { esPartido, formatLarga, hoyISO, marcador, partesFecha, resumenTemporada, textoCuentaAtras } from "../utils/partido";
+import { aplicarActa, esPartido, formatLarga, hoyISO, marcador, partesFecha, resumenTemporada, textoCuentaAtras } from "../utils/partido";
 import DisponibilidadControl from "../components/DisponibilidadControl";
 import Matchup from "../components/Matchup";
 import logo from "../assets/logo.png";
@@ -18,7 +18,7 @@ export default function Home() {
 
   useEffect(() => {
     const unsub = onSnapshot(query(collection(db, "eventos"), orderBy("fecha", "asc")), (snap) => {
-      setEventos(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
+      setEventos(snap.docs.map((d) => aplicarActa({ id: d.id, ...d.data() })));
     });
     return unsub;
   }, []);

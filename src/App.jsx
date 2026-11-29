@@ -17,6 +17,8 @@ import Login from "./pages/Login";
 import Admin from "./pages/Admin";
 import Pizarra from "./pages/Pizarra";
 import Liga, { Copa } from "./pages/Liga";
+import EquipoRival from "./pages/EquipoRival";
+import NoEncontrado from "./components/NoEncontrado";
 import logo from "./assets/logo.png";
 
 export default function App() {
@@ -37,11 +39,13 @@ export default function App() {
               <Route path="/estadisticas" element={<Estadisticas />} />
               <Route path="/liga" element={<Liga />} />
               <Route path="/copa" element={<Copa />} />
+              <Route path="/equipo/:slug" element={<EquipoRival />} />
               <Route path="/anuncios" element={<Anuncios />} />
               <Route path="/historia" element={<Historia />} />
               <Route path="/login" element={<Login />} />
               <Route path="/admin" element={<Admin />} />
               <Route path="/pizarra" element={<Pizarra />} />
+              <Route path="*" element={<NoEncontrado />} />
             </Routes>
           </PerfilGate>
         </main>

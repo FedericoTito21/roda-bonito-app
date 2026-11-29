@@ -20,28 +20,45 @@ function escudo($, el, base) {
   return absoluta(img.attr("src"), base);
 }
 
-// Columnas de cada fila de .table-rank:
-// 0 pos · 1 escudo · 2 equipo · 3-6 PJ/PG/PE/PP · 7-10 casa · 11-14 fuera · 15 GF · 16 GC · 17 DIF · 18 Pts
+// Columnas de cada fila de .table-rank (según la última fila de la cabecera):
+// 0 pos · 1 escudo · 2 equipo · PJ/PG/PE/PP total · casa · fuera · GF · GC · DIF · [S sanción] · Pts
+// Las columnas finales se localizan por su nombre: la federación añadió la columna "S" y desplazó "Pts".
+function indicesColumnas($) {
+  const cab = $("table.table-rank thead tr").last().children().map((_, th) => limpiar($(th).text()).toUpperCase()).get();
+  const ultimo = (nombre, porDefecto) => {
+    const i = cab.lastIndexOf(nombre);
+    return i >= 0 ? i : porDefecto;
+  };
+  return {
+    pj: 3, g: 4, e: 5, p: 6,
+    gf: ultimo("GF", 15),
+    gc: ultimo("GC", 16),
+    dif: ultimo("DIF", 17),
+    pts: ultimo("PTS", cab.length ? cab.length - 1 : 18),
+  };
+}
+
 export function parseClasificacion(html, base) {
   const $ = cheerio.load(html);
+  const col = indicesColumnas($);
   const filas = [];
   $("table.table-rank tbody tr").each((_, tr) => {
     const td = $(tr).children("td");
-    if (td.length < 19) return;
+    if (td.length <= col.pts) return;
     const equipo = limpiar($(td[2]).text());
     if (!equipo) return;
     filas.push({
       posicion: num($(td[0]).text()),
       equipo,
       escudo: escudo($, td[1], base),
-      pj: num($(td[3]).text()),
-      g: num($(td[4]).text()),
-      e: num($(td[5]).text()),
-      p: num($(td[6]).text()),
-      gf: num($(td[15]).text()),
-      gc: num($(td[16]).text()),
-      dif: num($(td[17]).text()),
-      pts: num($(td[18]).text()),
+      pj: num($(td[col.pj]).text()),
+      g: num($(td[col.g]).text()),
+      e: num($(td[col.e]).text()),
+      p: num($(td[col.p]).text()),
+      gf: num($(td[col.gf]).text()),
+      gc: num($(td[col.gc]).text()),
+      dif: num($(td[col.dif]).text()),
+      pts: num($(td[col.pts]).text()),
     });
   });
   return filas;

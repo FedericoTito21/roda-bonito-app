@@ -4,12 +4,12 @@ import { collection, onSnapshot, orderBy, query } from "firebase/firestore";
 import { db } from "../firebase";
 import { useAuth } from "../context/AuthContext";
 import { TIPO_LABEL, TIPO_BADGE, puedeCrear } from "../utils/constants";
-import { equipos, hoyISO, marcador, partesFecha, tituloEvento } from "../utils/partido";
+import { aplicarActa, equipos, FILTROS_PARTIDO, hoyISO, marcador, partesFecha, pasaFiltro, tituloEvento } from "../utils/partido";
 import Escudo from "../components/Escudo";
 import DisponibilidadControl from "../components/DisponibilidadControl";
 import PageHeader from "../components/PageHeader";
 
-const FILTROS = ["todos", "oficial", "copa", "amistoso", "entrenamiento"];
+const FILTROS = [...FILTROS_PARTIDO, { valor: "entrenamiento", label: "Entrenamientos" }];
 
 export default function Calendario() {
   const { user, role } = useAuth();
@@ -20,14 +20,14 @@ export default function Calendario() {
   useEffect(() => {
     const q = query(collection(db, "eventos"), orderBy("fecha", "asc"));
     const unsubscribe = onSnapshot(q, (snap) => {
-      setEventos(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
+      setEventos(snap.docs.map((d) => aplicarActa({ id: d.id, ...d.data() })));
       setLoading(false);
     });
     return unsubscribe;
   }, []);
 
   const hoy = hoyISO();
-  const visibles = eventos.filter((e) => filtro === "todos" || e.tipo === filtro);
+  const visibles = eventos.filter((e) => pasaFiltro(e, filtro));
   const proximos = visibles.filter((e) => (!e.fecha || e.fecha >= hoy) && e.estado !== "jugado");
   const pasados = visibles.filter((e) => !proximos.includes(e));
 
@@ -46,13 +46,13 @@ export default function Calendario() {
       </PageHeader>
 
       <div className="filter-bar mb-4">
-        {FILTROS.map((t) => (
+        {FILTROS.map((f) => (
           <button
-            key={t}
-            className={`filter-chip ${filtro === t ? "active" : ""}`}
-            onClick={() => setFiltro(t)}
+            key={f.valor}
+            className={`filter-chip ${filtro === f.valor ? "active" : ""}`}
+            onClick={() => setFiltro(f.valor)}
           >
-            {t === "todos" ? "Todos" : TIPO_LABEL[t]}
+            {f.label}
           </button>
         ))}
       </div>
