@@ -1,7 +1,6 @@
 // Altas iniciales de la plantilla de Roda Bonito (UID reales de Firebase Auth).
 export const EQUIPO_INICIAL = {
   CNVQrFs9HahXlygR7UVSdC7awrS2: { email: "jugador1@ejemplo.com", role: "capitan", isPlayer: true, nombre: "Eric" },
-  EouVNLs7kfTt6z0rnNUrZrQtWpu1: { email: "jugador2@ejemplo.com", role: "entrenador", isPlayer: false, nombre: "Yoe" },
   Z4S3QX5PQOexTQVRdk6un7Gp3gv1: { email: "jugador3@ejemplo.com", role: "jugador", isPlayer: true, nombre: "Yuri" },
   VSgQ97w8RoNVAqBThzEGBC0qn3F2: { email: "jugador4@ejemplo.com", role: "jugador", isPlayer: true, nombre: "Ramon" },
   BuhnRaNeqtU4C1bT77AwsDcaXyA2: { email: "jugador5@ejemplo.com", role: "jugador", isPlayer: true, nombre: "G. Salgado" },

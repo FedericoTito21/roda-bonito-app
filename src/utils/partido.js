@@ -1,4 +1,4 @@
-import { ACTAS, uidsRodaEnActa } from "../data/actas";
+import { getActas, uidsRodaEnActa } from "../data/actasStore";
 
 export const EQUIPO = "Roda Bonito";
 
@@ -77,8 +77,8 @@ export function marcador(e) {
 
 // Si el partido tiene acta, el acta manda: resultado, estado jugado y goles/tarjetas de nuestros jugadores.
 // Las asistencias no están en el acta: se usan las del acta si el equipo las indicó, si no las de la web.
-export function aplicarActa(e) {
-  const acta = ACTAS[e.id];
+export function aplicarActa(e, actas = getActas()) {
+  const acta = actas[e.id];
   if (!acta) return e;
   const propioLocal = /roda\s+bonito/i.test(acta.local.nombre);
   const nos = propioLocal ? acta.local : acta.visitante;
@@ -108,9 +108,9 @@ export function esPartido(e) {
   return e.tipo === "oficial" || e.tipo === "copa" || e.tipo === "amistoso";
 }
 
-export function participantesDe(e, disponiblesSi = []) {
+export function participantesDe(e, disponiblesSi = [], actas = getActas()) {
   const statsUids = Object.keys(e.stats || {});
-  const acta = ACTAS[e.id];
+  const acta = actas[e.id];
   let base;
   if (acta) base = uidsRodaEnActa(acta);
   else if (Array.isArray(e.participantes)) base = e.participantes;

@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
+import { Link, useParams } from "react-router-dom";
 import { addDoc, collection, onSnapshot, query, serverTimestamp, where } from "firebase/firestore";
 import { db } from "../firebase";
 import { useAuth } from "../context/AuthContext";
@@ -12,27 +12,103 @@ function formatActualizado(ts) {
   return ts.toDate().toLocaleString("es-ES", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 }
 
+// Nombre corto de cada pestaña.
+function etiquetaLiga(c) {
+  const n = c.nombre || "";
+  if (/supercopa/i.test(n)) return "Supercopa";
+  const grupo = n.match(/Grup\w*\s+(\w+)/i)?.[1];
+  const division = n.match(/^(\w+)\s+Divisi/i)?.[1];
+  return [division, grupo].filter(Boolean).join(" ") || n;
+}
+const etiquetaCopa = (c) => `Grupo ${c.nombre.match(/Grupo\s+(\w+)/i)?.[1] || c.nombre}`;
+
+// Liga: nuestra división (tipo "liga") y el resto del campeonato (tipo "division"), con pestañas.
 export default function Liga() {
-  return <PaginaCompeticion tipo="liga" titulo="Liga" />;
+  return <PaginaConPestanas titulo="Liga" ruta="/liga" tipoPropio="liga" tipoOtros="division" etiqueta={etiquetaLiga} ordenPropio={2} textoPropio="Nuestra división" />;
 }
 
+// Copa: nuestro grupo (tipo "copa") y el resto de grupos (tipo "copa-grupo"), con pestañas.
 export function Copa() {
-  return <PaginaCompeticion tipo="copa" titulo="Copa" />;
+  return <PaginaConPestanas titulo="Copa" ruta="/copa" tipoPropio="copa" tipoOtros="copa-grupo" etiqueta={etiquetaCopa} ordenPropio={4} textoPropio="Nuestro grupo" />;
 }
 
-function PaginaCompeticion({ tipo, titulo }) {
-  const { user, role } = useAuth();
-  const [competiciones, setCompeticiones] = useState(null);
-  const [actualizando, setActualizando] = useState(false);
-  const [mensaje, setMensaje] = useState("");
+function PaginaConPestanas({ titulo, ruta, tipoPropio, tipoOtros, etiqueta, ordenPropio, textoPropio }) {
+  const { id } = useParams();
+  const { role } = useAuth();
+  const [comps, setComps] = useState(null);
+  const { actualizando, mensaje, actualizarAhora } = useActualizarAhora();
 
   useEffect(() => {
-    setCompeticiones(null);
-    const q = query(collection(db, "competiciones"), where("tipo", "==", tipo));
+    setComps(null);
+    const q = query(collection(db, "competiciones"), where("tipo", "in", [tipoPropio, tipoOtros]));
     return onSnapshot(q, (snap) => {
-      setCompeticiones(snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => (a.id < b.id ? 1 : -1)));
+      const orden = (c) => c.orden ?? (c.tipo === tipoPropio ? ordenPropio : 99);
+      setComps(snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => orden(a) - orden(b) || (a.id < b.id ? -1 : 1)));
     });
-  }, [tipo]);
+  }, [tipoPropio, tipoOtros, ordenPropio]);
+
+  const nuestra = comps?.find((c) => c.tipo === tipoPropio);
+  const actual = id ? comps?.find((c) => c.id === id) : nuestra;
+
+  // Centra la pestaña activa dentro de la barra (solo se desliza la barra, no la página).
+  const tabsRef = useRef(null);
+  const actualId = actual?.id;
+  useEffect(() => {
+    const nav = tabsRef.current;
+    const el = nav?.querySelector(".tab-competicion.active");
+    if (nav && el) nav.scrollLeft = el.offsetLeft - (nav.clientWidth - el.clientWidth) / 2;
+  }, [actualId]);
+
+  return (
+    <div className="page">
+      <PageHeader eyebrow={actual ? `Temporada ${actual.temporada}` : "Competición"} title={titulo} subtitle={actual?.nombre}>
+        {role === "admin" && <BotonActualizar actualizando={actualizando} onClick={actualizarAhora} />}
+      </PageHeader>
+
+      {mensaje && <div className="info-strip mb-3"><i className="bi bi-info-circle" />{mensaje}</div>}
+
+      {comps?.length > 1 && (
+        <nav ref={tabsRef} className="tabs-competicion mb-4" aria-label={`${titulo}: competiciones`}>
+          {comps.map((c) => (
+            <Link
+              key={c.id}
+              to={c.tipo === tipoPropio ? ruta : `${ruta}/${c.id}`}
+              className={`tab-competicion ${c.id === actual?.id ? "active" : ""} ${c.tipo === tipoPropio ? "propia" : ""}`}
+              aria-current={c.id === actual?.id ? "page" : undefined}
+            >
+              {c.tipo === tipoPropio && <i className="bi bi-star-fill" title={textoPropio} />}
+              {etiqueta(c)}
+            </Link>
+          ))}
+        </nav>
+      )}
+
+      {comps === null && <p className="text-muted">Cargando…</p>}
+      {comps?.length === 0 && (
+        <div className="empty-state">
+          <i className="bi bi-trophy" />
+          <h3>Clasificación en camino</h3>
+          <p className="text-muted mb-0">Todavía no se descargó la clasificación de la federación.</p>
+        </div>
+      )}
+      {comps?.length > 0 && !actual && (
+        <div className="empty-state">
+          <i className="bi bi-trophy" />
+          <h3>No encontrado</h3>
+          <Link to={ruta} className="btn btn-primary">{textoPropio}</Link>
+        </div>
+      )}
+
+      {actual && <Competicion key={actual.id} comp={actual} />}
+    </div>
+  );
+}
+
+// Botón de admin que pide a la Cloud Function actualizar todas las competiciones desde la federación.
+function useActualizarAhora() {
+  const { user } = useAuth();
+  const [actualizando, setActualizando] = useState(false);
+  const [mensaje, setMensaje] = useState("");
 
   async function actualizarAhora() {
     setActualizando(true);
@@ -46,7 +122,7 @@ function PaginaCompeticion({ tipo, titulo }) {
         const timeout = setTimeout(() => {
           unsub();
           reject(new Error("la federación tardó demasiado en responder"));
-        }, 60000);
+        }, 170000);
         const unsub = onSnapshot(ref, (snap) => {
           const estado = snap.get("estado");
           if (!estado) return;
@@ -56,7 +132,7 @@ function PaginaCompeticion({ tipo, titulo }) {
           else reject(new Error(snap.get("error") || "error desconocido"));
         });
       });
-      setMensaje("Clasificación actualizada.");
+      setMensaje("Clasificaciones actualizadas.");
     } catch (err) {
       setMensaje("No se pudo actualizar: " + err.message);
     } finally {
@@ -64,36 +140,19 @@ function PaginaCompeticion({ tipo, titulo }) {
     }
   }
 
-  const liga = competiciones?.[0];
+  return { actualizando, mensaje, actualizarAhora };
+}
 
+function BotonActualizar({ actualizando, onClick }) {
   return (
-    <div className="page">
-      <PageHeader eyebrow={liga ? `Temporada ${liga.temporada}` : "Competición"} title={titulo} subtitle={liga?.nombre}>
-        {role === "admin" && (
-          <button className="btn btn-outline-danger" onClick={actualizarAhora} disabled={actualizando}>
-            <i className={`bi bi-arrow-clockwise me-1 ${actualizando ? "spin" : ""}`} />
-            {actualizando ? "Actualizando…" : "Actualizar ahora"}
-          </button>
-        )}
-      </PageHeader>
-
-      {mensaje && <div className="info-strip mb-3"><i className="bi bi-info-circle" />{mensaje}</div>}
-
-      {competiciones === null && <p className="text-muted">Cargando…</p>}
-      {competiciones?.length === 0 && (
-        <div className="empty-state">
-          <i className="bi bi-trophy" />
-          <h3>Clasificación en camino</h3>
-          <p className="text-muted mb-0">Todavía no se descargó la clasificación de la federación.</p>
-        </div>
-      )}
-
-      {liga && <Competicion comp={liga} />}
-    </div>
+    <button className="btn btn-outline-danger" onClick={onClick} disabled={actualizando}>
+      <i className={`bi bi-arrow-clockwise me-1 ${actualizando ? "spin" : ""}`} />
+      {actualizando ? "Actualizando…" : "Actualizar ahora"}
+    </button>
   );
 }
 
-function Competicion({ comp }) {
+export function Competicion({ comp }) {
   const propia = comp.clasificacion?.find((f) => esPropio(f.equipo));
   return (
     <>

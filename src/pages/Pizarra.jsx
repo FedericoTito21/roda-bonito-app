@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { Navigate } from "react-router-dom";
 import {
   addDoc,
@@ -19,13 +19,16 @@ import LineupBuilder from "../components/LineupBuilder";
 import CompartirAlineacion from "../components/CompartirAlineacion";
 import { TIPO_LABEL } from "../utils/constants";
 import { aplicarActa, esPartido, hoyISO, tituloEvento } from "../utils/partido";
+import { useActas } from "../data/actasStore";
 import PageHeader from "../components/PageHeader";
 
 export default function Pizarra() {
   const { user, isStaff, loading: authLoading } = useAuth();
   const { usuarios, jugadores } = useUsuarios();
   const [tableros, setTableros] = useState([]);
-  const [eventos, setEventos] = useState([]);
+  const [eventosRaw, setEventosRaw] = useState([]);
+  const actas = useActas();
+  const eventos = useMemo(() => eventosRaw.map((e) => aplicarActa(e, actas)), [eventosRaw, actas]);
   const [editando, setEditando] = useState(null); // null | "nuevo" | tableroId
 
   useEffect(() => {
@@ -39,7 +42,7 @@ export default function Pizarra() {
   useEffect(() => {
     if (!user) return;
     const unsub = onSnapshot(query(collection(db, "eventos"), orderBy("fecha", "asc")), (snap) => {
-      setEventos(snap.docs.map((d) => aplicarActa({ id: d.id, ...d.data() })));
+      setEventosRaw(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
     });
     return unsub;
   }, [user]);

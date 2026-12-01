@@ -6,6 +6,10 @@ import { esCapitan, esEntrenador } from "../utils/constants";
 
 const ADMIN_EMAIL = "federicomathias@gmail.com";
 
+// Cuentas dadas de baja: si vuelven a iniciar sesión no se les crea un usuario nuevo
+// (también lo impiden las reglas de Firestore).
+const UIDS_BAJA = new Set(["EouVNLs7kfTt6z0rnNUrZrQtWpu1"]);
+
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
@@ -32,6 +36,11 @@ export function AuthProvider({ children }) {
     const ref = doc(db, "usuarios", user.uid);
     const unsubscribe = onSnapshot(ref, (snap) => {
       if (!snap.exists()) {
+        if (UIDS_BAJA.has(user.uid)) {
+          setPerfil(null);
+          setPerfilLoading(false);
+          return;
+        }
         const esAdmin = user.email === ADMIN_EMAIL;
         setDoc(ref, {
           email: user.email,

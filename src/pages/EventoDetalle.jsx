@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useParams } from "react-router-dom";
 import { collection, doc, onSnapshot, serverTimestamp, setDoc, updateDoc } from "firebase/firestore";
 import { db } from "../firebase";
@@ -11,7 +11,7 @@ import DisponibilidadControl, { DispBotones } from "../components/Disponibilidad
 import Matchup from "../components/Matchup";
 import ActaInfo from "../components/ActaInfo";
 import NoEncontrado from "../components/NoEncontrado";
-import { ACTAS } from "../data/actas";
+import { useActas } from "../data/actasStore";
 import { aplicarActa, formatLarga, marcador, participantesDe, textoCuentaAtras, tituloEvento } from "../utils/partido";
 import Pitch from "../components/Pitch";
 import LineupBuilder from "../components/LineupBuilder";
@@ -27,12 +27,14 @@ export default function EventoDetalle() {
   const { user, isStaff, isPlayer, loading: authLoading } = useAuth();
   const { usuarios, jugadores } = useUsuarios();
   // undefined = cargando · null = no existe
-  const [evento, setEvento] = useState(undefined);
+  const [eventoRaw, setEventoRaw] = useState(undefined);
+  const actas = useActas();
+  const evento = useMemo(() => (eventoRaw ? aplicarActa(eventoRaw, actas) : eventoRaw), [eventoRaw, actas]);
   const [disponibilidad, setDisponibilidad] = useState([]);
 
   useEffect(() => {
     const unsub = onSnapshot(doc(db, "eventos", id), (snap) => {
-      setEvento(snap.exists() ? aplicarActa({ id: snap.id, ...snap.data() }) : null);
+      setEventoRaw(snap.exists() ? { id: snap.id, ...snap.data() } : null);
     });
     return unsub;
   }, [id]);
@@ -156,7 +158,7 @@ export default function EventoDetalle() {
             </section>
           )}
 
-          {ACTAS[evento.id] && <ActaInfo acta={ACTAS[evento.id]} usuarios={usuarios} />}
+          {actas[evento.id] && <ActaInfo acta={actas[evento.id]} usuarios={usuarios} />}
 
           {puedeGestionar && (
             <>

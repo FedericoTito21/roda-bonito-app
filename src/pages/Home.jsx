@@ -1,34 +1,33 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { Link } from "react-router-dom";
-import { collection, limit, onSnapshot, orderBy, query, where } from "firebase/firestore";
+import { collection, onSnapshot, orderBy, query, where } from "firebase/firestore";
 import { esPropio } from "../utils/liga";
 import { db } from "../firebase";
 import { TIPO_LABEL, TIPO_BADGE } from "../utils/constants";
 import { aplicarActa, esPartido, formatLarga, hoyISO, marcador, partesFecha, resumenTemporada, textoCuentaAtras } from "../utils/partido";
+import { useActas } from "../data/actasStore";
 import DisponibilidadControl from "../components/DisponibilidadControl";
 import Matchup from "../components/Matchup";
 import logo from "../assets/logo.png";
+import NoticiaCard from "../components/NoticiaCard";
+import { useNoticias } from "../hooks/useNoticias";
 
 const RESULTADO_TXT = { V: "Victoria", E: "Empate", D: "Derrota" };
 
 export default function Home() {
-  const [eventos, setEventos] = useState([]);
-  const [anuncios, setAnuncios] = useState([]);
+  const [eventosRaw, setEventosRaw] = useState([]);
+  const actas = useActas();
+  const eventos = useMemo(() => eventosRaw.map((e) => aplicarActa(e, actas)), [eventosRaw, actas]);
+  const { noticias } = useNoticias({ soloPublicadas: true });
   const [liga, setLiga] = useState(null);
 
   useEffect(() => {
     const unsub = onSnapshot(query(collection(db, "eventos"), orderBy("fecha", "asc")), (snap) => {
-      setEventos(snap.docs.map((d) => aplicarActa({ id: d.id, ...d.data() })));
+      setEventosRaw(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
     });
     return unsub;
   }, []);
 
-  useEffect(() => {
-    const unsub = onSnapshot(query(collection(db, "anuncios"), orderBy("fecha", "desc"), limit(3)), (snap) => {
-      setAnuncios(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
-    });
-    return unsub;
-  }, []);
 
   useEffect(() => {
     const q = query(collection(db, "competiciones"), where("tipo", "==", "liga"));
@@ -146,25 +145,17 @@ export default function Home() {
           </div>
         </div>
 
-        <div className="dash-card dash-wide">
-          <div className="dash-card-head">
-            <h2>Últimos anuncios</h2>
-            <Link to="/anuncios" className="small fw-semibold">Ver todos</Link>
+        {noticias.length > 0 && (
+          <div className="dash-card dash-wide">
+            <div className="dash-card-head">
+              <h2>Últimes notícies</h2>
+              <Link to="/noticies" className="small fw-semibold">Veure-les totes</Link>
+            </div>
+            <div className="noticias-grid">
+              {noticias.slice(0, 3).map((n) => <NoticiaCard key={n.id} noticia={n} />)}
+            </div>
           </div>
-          {anuncios.length === 0 && <p className="text-muted mb-0">Todavía no hay anuncios.</p>}
-          <div className="news-grid">
-            {anuncios.map((a) => (
-              <Link to="/anuncios" className="news-item text-reset" key={a.id}>
-                <div className="news-meta">
-                  {a.autorNombre && <span className="announcement-author">{a.autorNombre}</span>}
-                  <span>{a.fecha}</span>
-                </div>
-                <h3>{a.titulo}</h3>
-                <p>{a.contenido}</p>
-              </Link>
-            ))}
-          </div>
-        </div>
+        )}
       </div>
     </div>
   );

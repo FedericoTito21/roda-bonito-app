@@ -6,8 +6,9 @@ import Escudo from "../components/Escudo";
 import EscudoEquipo from "../components/EscudoEquipo";
 import { esPropio, nombreEquipo, rutaEquipo, slugEquipo } from "../utils/liga";
 import { mismoSlug, partidosDeEquipo, perfilDesdeActas } from "../utils/rivales";
+import { useActas } from "../data/actasStore";
 
-const TIPO_COMP = { liga: "Liga", copa: "Copa" };
+const TIPO_COMP = { liga: "Liga", copa: "Copa", "copa-grupo": "Copa" }; // las divisiones muestran su nombre
 
 export default function EquipoRival() {
   const { slug } = useParams();
@@ -19,7 +20,8 @@ export default function EquipoRival() {
     });
   }, []);
 
-  const actas = useMemo(() => perfilDesdeActas(slug), [slug]);
+  const todasActas = useActas();
+  const actas = useMemo(() => perfilDesdeActas(slug, todasActas), [slug, todasActas]);
 
   if (competiciones === null) return <div className="page">Cargando…</div>;
 
@@ -52,7 +54,7 @@ export default function EquipoRival() {
           <h1 className="equipo-nombre">{nombreEquipo(nombre)}</h1>
           <div className="equipo-tags">
             {enCompeticiones.map(({ comp, fila }) => (
-              <Link key={comp.id} to={`/${comp.tipo}`} className={`equipo-tag tipo-${comp.tipo}`}>
+              <Link key={comp.id} to={comp.tipo === "division" ? `/liga/${comp.id}` : comp.tipo === "copa-grupo" ? `/copa/${comp.id}` : `/${comp.tipo}`} className={`equipo-tag tipo-${comp.tipo}`}>
                 {TIPO_COMP[comp.tipo] || comp.nombre}
                 {fila.pj > 0 && ` · ${fila.posicion}º`}
               </Link>
@@ -89,7 +91,7 @@ function ResumenCompeticion({ comp, fila }) {
     <div className="liga-propia mb-3">
       <div className="liga-propia-pos">
         <span>{empezada ? `${fila.posicion}º` : "—"}</span>
-        <small>{TIPO_COMP[comp.tipo]} · {empezada ? `de ${comp.clasificacion.length}` : "sin empezar"}</small>
+        <small>{TIPO_COMP[comp.tipo] || comp.nombre} · {empezada ? `de ${comp.clasificacion.length}` : "sin empezar"}</small>
       </div>
       <div className="liga-propia-datos">
         <Dato valor={fila.pts} label="Puntos" destacado />

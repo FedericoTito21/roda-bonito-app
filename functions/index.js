@@ -3,7 +3,7 @@ import { FieldValue, getFirestore } from "firebase-admin/firestore";
 import { onSchedule } from "firebase-functions/v2/scheduler";
 import { onDocumentCreated } from "firebase-functions/v2/firestore";
 import { logger, setGlobalOptions } from "firebase-functions/v2";
-import { parseCalendario, parseClasificacion, parseJornada } from "./gespic.js";
+import { claveEscudo, parseCalendario, parseClasificacion, parseEscudoEquipo, parseJornada } from "./gespic.js";
 import { planSincronizacion } from "./eventos.js";
 
 initializeApp();
@@ -24,8 +24,83 @@ const COMPETICIONES = [
     tipo: "copa",
     nombre: "La Copa 2027 · Grupo D",
     temporada: "2026/2027",
+    orden: 4,
     url: "https://cegarraf.gespic.com/classificacio/2026-2027/ceg/futbol/senior/la-copa-2027/grup-d",
     calendarioUrl: "https://cegarraf.gespic.com/calendari/2026-2027/ceg/futbol/senior/la-copa-2027/grup-d",
+  },
+  // Resto de grupos de La Copa (el nuestro es el D): solo clasificación y calendario.
+  {
+    id: "copa-2027-grupo-a",
+    tipo: "copa-grupo",
+    nombre: "La Copa 2027 · Grupo A",
+    temporada: "2026/2027",
+    orden: 1,
+    url: "https://cegarraf.gespic.com/classificacio/2026-2027/ceg/futbol/senior/la-copa-2027/grup-a",
+    calendarioUrl: "https://cegarraf.gespic.com/calendari/2026-2027/ceg/futbol/senior/la-copa-2027/grup-a",
+  },
+  {
+    id: "copa-2027-grupo-b",
+    tipo: "copa-grupo",
+    nombre: "La Copa 2027 · Grupo B",
+    temporada: "2026/2027",
+    orden: 2,
+    url: "https://cegarraf.gespic.com/classificacio/2026-2027/ceg/futbol/senior/la-copa-2027/grup-b",
+    calendarioUrl: "https://cegarraf.gespic.com/calendari/2026-2027/ceg/futbol/senior/la-copa-2027/grup-b",
+  },
+  {
+    id: "copa-2027-grupo-c",
+    tipo: "copa-grupo",
+    nombre: "La Copa 2027 · Grupo C",
+    temporada: "2026/2027",
+    orden: 3,
+    url: "https://cegarraf.gespic.com/classificacio/2026-2027/ceg/futbol/senior/la-copa-2027/grup-c",
+    calendarioUrl: "https://cegarraf.gespic.com/calendari/2026-2027/ceg/futbol/senior/la-copa-2027/grup-c",
+  },
+  {
+    id: "copa-2027-grupo-e",
+    tipo: "copa-grupo",
+    nombre: "La Copa 2027 · Grupo E",
+    temporada: "2026/2027",
+    orden: 5,
+    url: "https://cegarraf.gespic.com/classificacio/2026-2027/ceg/futbol/senior/la-copa-2027/grup-e",
+    calendarioUrl: "https://cegarraf.gespic.com/calendari/2026-2027/ceg/futbol/senior/la-copa-2027/grup-e",
+  },
+  // Resto de divisiones del campeonato: solo clasificación y calendario (no crean eventos).
+  {
+    id: "supercopa-2026",
+    tipo: "division",
+    nombre: "Supercopa 2026",
+    temporada: "2026/2027",
+    orden: 1,
+    url: "https://cegarraf.gespic.com/classificacio/2026-2027/ceg/futbol/senior/supercopa/grup-2026",
+    calendarioUrl: "https://cegarraf.gespic.com/calendari/2026-2027/ceg/futbol/senior/supercopa/grup-2026",
+  },
+  {
+    id: "segona-2026-2027",
+    tipo: "division",
+    nombre: "Segona Divisió",
+    temporada: "2026/2027",
+    orden: 3,
+    url: "https://cegarraf.gespic.com/classificacio/2026-2027/ceg/futbol/senior/segona-divisio",
+    calendarioUrl: "https://cegarraf.gespic.com/calendari/2026-2027/ceg/futbol/senior/segona-divisio",
+  },
+  {
+    id: "tercera-a-2026-2027",
+    tipo: "division",
+    nombre: "Tercera Divisió · Grup A",
+    temporada: "2026/2027",
+    orden: 4,
+    url: "https://cegarraf.gespic.com/classificacio/2026-2027/ceg/futbol/senior/tercera-divisio/grup-a",
+    calendarioUrl: "https://cegarraf.gespic.com/calendari/2026-2027/ceg/futbol/senior/tercera-divisio/grup-a",
+  },
+  {
+    id: "tercera-b-2026-2027",
+    tipo: "division",
+    nombre: "Tercera Divisió · Grup B",
+    temporada: "2026/2027",
+    orden: 5,
+    url: "https://cegarraf.gespic.com/classificacio/2026-2027/ceg/futbol/senior/tercera-divisio/grup-b",
+    calendarioUrl: "https://cegarraf.gespic.com/calendari/2026-2027/ceg/futbol/senior/tercera-divisio/grup-b",
   },
 ];
 
@@ -71,9 +146,62 @@ async function sincronizarCalendario(comp, jornadas) {
   return { creados, actualizados: acciones.length - creados };
 }
 
+// ---- Escudos a 100x100 ----
+// Caché en config/escudosFederacion: { porEquipo: { [urlEquipo]: urlEscudo100 } }.
+// Solo se descarga la página de los equipos que todavía no están en la caché.
+const CACHE_ESCUDOS = getFirestore().collection("config").doc("escudosFederacion");
+let cacheEscudos = null;
+const pendientesEscudo = new Map();
+
+async function cargarCacheEscudos() {
+  if (!cacheEscudos) {
+    cacheEscudos = CACHE_ESCUDOS.get().then((s) => ({ ...(s.get("porEquipo") || {}) })).catch(() => ({}));
+  }
+  return cacheEscudos;
+}
+
+async function escudoGrande(equipoUrl) {
+  const cache = await cargarCacheEscudos();
+  if (!equipoUrl || cache[equipoUrl]) return cache[equipoUrl] || null;
+  if (!pendientesEscudo.has(equipoUrl)) {
+    pendientesEscudo.set(
+      equipoUrl,
+      descargar(equipoUrl)
+        .then((html) => {
+          const url = parseEscudoEquipo(html, equipoUrl);
+          if (url) cache[equipoUrl] = url;
+          return url;
+        })
+        .catch((err) => {
+          logger.warn(`Sin escudo grande para ${equipoUrl}: ${err.message}`);
+          return null;
+        })
+    );
+  }
+  return pendientesEscudo.get(equipoUrl);
+}
+
+// Cambia cada escudo de 20x20 por su versión de 100x100 cuando se conoce.
+async function mejorarEscudos(clasificacion, jornada, jornadas) {
+  const grandes = await Promise.all(clasificacion.map((f) => escudoGrande(f.equipoUrl)));
+  const porClave = new Map();
+  grandes.forEach((g) => g && porClave.set(claveEscudo(g), g));
+  const grande = (url) => (url && porClave.get(claveEscudo(url))) || url;
+  clasificacion.forEach((f) => (f.escudo = grande(f.escudo)));
+  for (const p of [...(jornada?.partidos || []), ...(jornadas || []).flatMap((j) => j.partidos)]) {
+    p.escudoLocal = grande(p.escudoLocal);
+    p.escudoVisitante = grande(p.escudoVisitante);
+  }
+}
+
+async function guardarCacheEscudos() {
+  const cache = await cargarCacheEscudos();
+  await CACHE_ESCUDOS.set({ porEquipo: cache, actualizadoEn: FieldValue.serverTimestamp() });
+}
+
 async function actualizarCompeticion(comp) {
   const ref = getFirestore().collection("competiciones").doc(comp.id);
-  const base = { tipo: comp.tipo, nombre: comp.nombre, temporada: comp.temporada, url: comp.url, calendarioUrl: comp.calendarioUrl || null };
+  const base = { tipo: comp.tipo, nombre: comp.nombre, temporada: comp.temporada, orden: comp.orden ?? null, url: comp.url, calendarioUrl: comp.calendarioUrl || null };
   try {
     const html = await descargar(comp.url);
     const clasificacion = parseClasificacion(html, comp.url);
@@ -87,6 +215,7 @@ async function actualizarCompeticion(comp) {
       const anterior = await ref.get();
       jornadas = conservarResultados(nuevas, anterior.get("jornadas"));
     }
+    await mejorarEscudos(clasificacion, jornada, jornadas);
 
     await ref.set({
       ...base,
@@ -97,7 +226,8 @@ async function actualizarCompeticion(comp) {
       ultimoIntento: FieldValue.serverTimestamp(),
       error: null,
     });
-    const calendario = jornadas ? await sincronizarCalendario(comp, jornadas) : null;
+    // Solo nuestras competiciones (liga y copa) generan eventos en el calendario del equipo.
+    const calendario = jornadas && (comp.tipo === "liga" || comp.tipo === "copa") ? await sincronizarCalendario(comp, jornadas) : null;
     return { id: comp.id, ok: true, equipos: clasificacion.length, jornadas: jornadas?.length ?? 0, calendario };
   } catch (err) {
     logger.error(`Error actualizando ${comp.id}`, err);
@@ -106,10 +236,17 @@ async function actualizarCompeticion(comp) {
   }
 }
 
-const actualizarTodas = () => Promise.all(COMPETICIONES.map(actualizarCompeticion));
+async function actualizarTodas() {
+  // Cada ejecución relee la caché por si otra instancia la actualizó.
+  cacheEscudos = null;
+  pendientesEscudo.clear();
+  const resultados = await Promise.all(COMPETICIONES.map(actualizarCompeticion));
+  await guardarCacheEscudos().catch((err) => logger.warn("No se pudo guardar la caché de escudos", err));
+  return resultados;
+}
 
 export const actualizarCompeticionesProgramado = onSchedule(
-  { schedule: "0 12 * * 2", timeZone: "Europe/Madrid" },
+  { schedule: "0 12 * * 2", timeZone: "Europe/Madrid", timeoutSeconds: 180 },
   async () => {
     const r = await actualizarTodas();
     logger.info("Competiciones actualizadas", r);
@@ -119,7 +256,7 @@ export const actualizarCompeticionesProgramado = onSchedule(
 // El botón "Actualizar ahora" crea un documento aquí (las reglas solo se lo permiten al admin).
 // Se usa un trigger de Firestore porque la política de la organización no permite funciones invocables públicas.
 export const procesarSolicitudActualizacion = onDocumentCreated(
-  { document: "solicitudesActualizacion/{id}", region: "us-central1" },
+  { document: "solicitudesActualizacion/{id}", region: "us-central1", timeoutSeconds: 180 },
   async (event) => {
     const ref = event.data.ref;
     const uid = event.data.get("uid");

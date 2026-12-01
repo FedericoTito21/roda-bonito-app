@@ -1,0 +1,277 @@
+/* Portada estilo diario deportivo español */
+.portada {
+  --portada-amarillo: #ffd400;
+  background: #fff;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-md);
+  overflow: hidden;
+  margin: 0 0 28px;
+}
+
+.portada-cabecera {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  background: var(--red);
+  color: #fff;
+  padding: 10px 16px 8px;
+  border-bottom: 5px solid var(--black);
+}
+
+.portada-cabecera-nombre {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-style: italic;
+  font-size: clamp(2.6rem, 11vw, 4.4rem);
+  line-height: 0.85;
+  letter-spacing: -0.01em;
+}
+
+.portada-cabecera-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  text-align: right;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.35;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.portada-cabecera-meta span:first-child {
+  font-weight: 800;
+}
+
+.portada-foto {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  background: var(--black);
+  overflow: hidden;
+}
+
+/* Recorta el techo y deja a la gente en el centro; el suelo queda bajo el titular. */
+.portada-foto img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 80%;
+  display: block;
+}
+
+.portada-foto-vacia {
+  height: 100%;
+  background: linear-gradient(135deg, var(--black), var(--red-dark));
+}
+
+.portada-foto::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0.55) 0%,
+    rgba(0, 0, 0, 0) 18%,
+    rgba(0, 0, 0, 0) 78%,
+    rgba(21, 20, 26, 0.95) 100%
+  );
+  pointer-events: none;
+}
+
+.portada-marcador {
+  position: absolute;
+  z-index: 1;
+  top: 12px;
+  left: 12px;
+  right: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: #fff;
+  font-family: var(--font-display);
+  font-weight: 800;
+  text-transform: uppercase;
+  font-size: clamp(0.85rem, 3.4vw, 1.1rem);
+  line-height: 1.05;
+}
+
+.portada-marcador-equipo {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1 1 0;
+  min-width: 0;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.7);
+}
+
+.portada-marcador-equipo:first-child {
+  justify-content: flex-end;
+  text-align: right;
+}
+
+.portada-marcador-res {
+  flex: none;
+  background: var(--portada-amarillo);
+  color: var(--black);
+  font-size: clamp(1.4rem, 6vw, 2rem);
+  padding: 2px 12px;
+  border-radius: 6px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+}
+
+.portada-marcador-res i {
+  font-style: normal;
+  margin: 0 4px;
+  opacity: 0.6;
+}
+
+.portada-marcador .liga-escudo {
+  width: 30px;
+  height: 30px;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.5));
+}
+
+/* Bloque de titulares bajo la foto; el titular se monta sobre su borde inferior. */
+.portada-texto {
+  position: relative;
+  z-index: 1;
+  background: var(--black);
+  padding: 0 16px 18px;
+  color: #fff;
+}
+
+.portada-antetitulo {
+  position: absolute;
+  z-index: 1;
+  left: 16px;
+  bottom: clamp(3.2rem, 14vw, 5.2rem);
+  background: var(--red);
+  color: #fff;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(0.95rem, 3.8vw, 1.25rem);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  padding: 2px 10px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+}
+
+.portada-texto > .portada-titular:first-child {
+  margin-top: -0.55em;
+}
+
+.portada-titular {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-style: italic;
+  font-size: clamp(4.2rem, 22vw, 8.5rem);
+  line-height: 0.82;
+  letter-spacing: -0.02em;
+  color: var(--portada-amarillo);
+  text-transform: uppercase;
+  text-shadow: 0 4px 0 var(--black), 0 8px 24px rgba(0, 0, 0, 0.6);
+  margin: 0 0 10px;
+}
+
+.portada-subtitulo {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(1.15rem, 4.8vw, 1.6rem);
+  line-height: 1.05;
+  text-transform: uppercase;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.8);
+  text-wrap: balance;
+  margin: 0 0 10px;
+}
+
+.portada-destacados {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 4px;
+}
+
+.portada-destacados li {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-weight: 700;
+  font-size: clamp(0.85rem, 3.4vw, 1rem);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8);
+}
+
+.portada-destacados li::before {
+  content: "";
+  flex: none;
+  width: 9px;
+  height: 9px;
+  background: var(--portada-amarillo);
+  transform: translateY(-1px);
+}
+
+.portada-faldones {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: 5px solid var(--black);
+}
+
+.portada-faldon {
+  padding: 10px 12px 12px;
+  border-right: 1px solid var(--border);
+}
+
+.portada-faldon:last-child {
+  border-right: 0;
+}
+
+.portada-faldon-seccion {
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--red);
+  margin-bottom: 3px;
+}
+
+.portada-faldon h3 {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.1rem;
+  line-height: 1;
+  text-transform: uppercase;
+  margin: 0 0 4px;
+}
+
+.portada-faldon p {
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--text-muted);
+  margin: 0;
+}
+
+@media (max-width: 520px) {
+  .portada-cabecera {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .portada-cabecera-meta {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    text-align: left;
+    gap: 0 10px;
+  }
+  .portada-faldones {
+    grid-template-columns: 1fr;
+  }
+  .portada-faldon {
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .portada-faldon:last-child {
+    border-bottom: 0;
+  }
+}

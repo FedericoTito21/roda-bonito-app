@@ -1,4 +1,4 @@
-import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import "./App.css";
 import { AuthProvider } from "./context/AuthContext";
 import PerfilGate from "./components/PerfilGate";
@@ -11,7 +11,6 @@ import Plantilla from "./pages/Plantilla";
 import JugadorFicha from "./pages/JugadorFicha";
 import CompletarPerfil from "./pages/CompletarPerfil";
 import Estadisticas from "./pages/Estadisticas";
-import Anuncios from "./pages/Anuncios";
 import Historia from "./pages/Historia";
 import Login from "./pages/Login";
 import Admin from "./pages/Admin";
@@ -19,11 +18,17 @@ import Pizarra from "./pages/Pizarra";
 import Liga, { Copa } from "./pages/Liga";
 import EquipoRival from "./pages/EquipoRival";
 import NoEncontrado from "./components/NoEncontrado";
+import RedirigirDivision from "./components/RedirigirDivision";
+import SincronizarSemillas from "./components/SincronizarSemillas";
+import Noticias from "./pages/Noticias";
+import NoticiaDetalle from "./pages/NoticiaDetalle";
+import NoticiaEditor from "./pages/NoticiaEditor";
 import logo from "./assets/logo.png";
 
 export default function App() {
   return (
     <AuthProvider>
+      <SincronizarSemillas />
       <BrowserRouter>
         <Nav />
         <main>
@@ -39,8 +44,16 @@ export default function App() {
               <Route path="/estadisticas" element={<Estadisticas />} />
               <Route path="/liga" element={<Liga />} />
               <Route path="/copa" element={<Copa />} />
+              <Route path="/copa/:id" element={<Copa />} />
+              <Route path="/liga/:id" element={<Liga />} />
+              <Route path="/divisiones" element={<Navigate to="/liga" replace />} />
+              <Route path="/divisiones/:id" element={<RedirigirDivision />} />
               <Route path="/equipo/:slug" element={<EquipoRival />} />
-              <Route path="/anuncios" element={<Anuncios />} />
+              <Route path="/anuncios" element={<Navigate to="/noticies" replace />} />
+              <Route path="/noticies" element={<Noticias />} />
+              <Route path="/noticies/nova" element={<NoticiaEditor key="nova" />} />
+              <Route path="/noticies/:id" element={<NoticiaDetalle />} />
+              <Route path="/noticies/:id/editar" element={<NoticiaEditor key="editar" />} />
               <Route path="/historia" element={<Historia />} />
               <Route path="/login" element={<Login />} />
               <Route path="/admin" element={<Admin />} />

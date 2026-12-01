@@ -16,8 +16,10 @@ service cloud.firestore {
 
     match /usuarios/{uid} {
       allow read: if true;
+      // Cuentas dadas de baja (Yoe) no pueden volver a crearse un usuario.
       allow create: if isAdmin() || (
         request.auth.uid == uid &&
+        !(uid in ['EouVNLs7kfTt6z0rnNUrZrQtWpu1']) &&
         (
           (request.resource.data.role == 'jugador' && request.resource.data.isPlayer == true) ||
           (request.auth.token.email == 'federicomathias@gmail.com' && request.resource.data.role == 'admin')
@@ -59,6 +61,27 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['uid', 'creadoEn'])
         && request.resource.data.uid == request.auth.uid;
       allow update, delete: if false;
+    }
+
+    // Actas oficiales transcritas, indexadas por id de evento. Solo las carga el admin.
+    match /actas/{eventoId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Noticias: los borradores solo los ve el admin; los demás, solo las publicadas.
+    match /noticias/{id} {
+      allow read: if isAdmin() || resource.data.estado == 'publicada';
+      allow create, update: if isAdmin()
+        && request.resource.data.estado in ['borrador', 'publicada']
+        && request.resource.data.titulo is string
+        && request.resource.data.titulo.size() > 0;
+      allow delete: if isAdmin();
+    }
+
+    // Marcas de importación de actas/noticias que vienen en el código (ver SincronizarSemillas).
+    match /semillas/{id} {
+      allow read, write: if isAdmin();
     }
 
     match /tableros/{id} {

@@ -86,8 +86,8 @@ export default function Nav() {
         <NavLink to="/plantilla">
           <i className="bi bi-people-fill bn-icon" /><span>Plantilla</span>
         </NavLink>
-        <NavLink to="/anuncios">
-          <i className="bi bi-megaphone-fill bn-icon" /><span>Anuncios</span>
+        <NavLink to="/noticies">
+          <i className="bi bi-newspaper bn-icon" /><span>Notícies</span>
         </NavLink>
         <NavLink to={miFicha || "/login"}>
           <i className="bi bi-person-circle bn-icon" /><span>Perfil</span>
@@ -102,12 +102,12 @@ function NavItems({ isStaff, user, miFicha, perfil, logout, onNavigate }) {
   return (
     <>
       <li className="nav-item"><NavLink className={navItemCls} to="/" end {...dismissAttr}>Inicio</NavLink></li>
+      <li className="nav-item"><NavLink className={navItemCls} to="/noticies" {...dismissAttr}>Notícies</NavLink></li>
       <li className="nav-item"><NavLink className={navItemCls} to="/calendario" {...dismissAttr}>Calendario</NavLink></li>
       <li className="nav-item"><NavLink className={navItemCls} to="/liga" {...dismissAttr}>Liga</NavLink></li>
       <li className="nav-item"><NavLink className={navItemCls} to="/copa" {...dismissAttr}>Copa</NavLink></li>
       <li className="nav-item"><NavLink className={navItemCls} to="/plantilla" {...dismissAttr}>Plantilla</NavLink></li>
       <li className="nav-item"><NavLink className={navItemCls} to="/estadisticas" {...dismissAttr}>Estadísticas</NavLink></li>
-      <li className="nav-item"><NavLink className={navItemCls} to="/anuncios" {...dismissAttr}>Anuncios</NavLink></li>
       <li className="nav-item"><NavLink className={navItemCls} to="/historia" {...dismissAttr}>Historia</NavLink></li>
       {isStaff && <li className="nav-item"><NavLink className={navItemCls} to="/pizarra" {...dismissAttr}>Pizarra</NavLink></li>}
       {isStaff && <li className="nav-item"><NavLink className={navItemCls} to="/admin" {...dismissAttr}>Admin</NavLink></li>}

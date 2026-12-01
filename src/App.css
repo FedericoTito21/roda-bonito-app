@@ -2346,3 +2346,286 @@
     height: 64px !important;
   }
 }
+
+/* ===== Notícies ===== */
+.noticias-grid {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+}
+
+.noticia-card {
+  display: flex;
+  flex-direction: column;
+  background: var(--card-bg);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+  transition: box-shadow 0.15s ease, transform 0.15s ease;
+}
+
+.noticia-card:hover {
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
+}
+
+.noticia-card.destacada {
+  grid-column: 1 / -1;
+}
+
+@media (min-width: 768px) {
+  .noticia-card.destacada {
+    flex-direction: row;
+  }
+  .noticia-card.destacada .noticia-card-media {
+    flex: 0 0 52%;
+    aspect-ratio: auto;
+    min-height: 280px;
+  }
+  .noticia-card.destacada h3 {
+    font-size: 2rem;
+  }
+}
+
+.noticia-card-media {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  background: linear-gradient(135deg, var(--black) 0%, var(--black-soft) 60%, var(--red-dark) 100%);
+}
+
+.noticia-card-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.noticia-card-escudos {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 2.5rem;
+}
+
+.noticia-card-escudos .liga-escudo {
+  width: 72px;
+  height: 72px;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.4));
+}
+
+.noticia-borrador {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  background: #ffc107;
+  color: var(--black);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 3px 8px;
+  border-radius: 6px;
+}
+
+.noticia-card-body {
+  padding: 16px 18px 18px;
+}
+
+.noticia-card-body h3 {
+  font-family: var(--font-display);
+  font-size: 1.45rem;
+  font-weight: 800;
+  line-height: 1.05;
+  text-transform: uppercase;
+  margin: 6px 0 8px;
+  text-wrap: balance;
+}
+
+.noticia-card-body p {
+  font-size: 14px;
+  color: var(--text-muted);
+  margin: 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.noticia-kicker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--red);
+}
+
+.noticia-titulo {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(2rem, 6vw, 3.2rem);
+  line-height: 1;
+  text-transform: uppercase;
+  text-wrap: balance;
+  margin-bottom: 14px;
+}
+
+.noticia-entradilla {
+  font-size: 1.15rem;
+  font-weight: 600;
+  line-height: 1.45;
+  border-left: 4px solid var(--red);
+  padding-left: 14px;
+  margin-bottom: 18px;
+}
+
+.noticia-equipos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin-bottom: 18px;
+}
+
+.noticia-equipo {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.noticia-foto {
+  margin: 0 0 20px;
+}
+
+.noticia-foto img {
+  width: 100%;
+  max-height: 520px;
+  object-fit: cover;
+  border-radius: var(--radius);
+  display: block;
+}
+
+.noticia-foto figcaption {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-top: 6px;
+}
+
+.noticia-cuerpo p {
+  font-size: 1.05rem;
+  line-height: 1.7;
+  margin-bottom: 1.1em;
+}
+
+.noticia-equipos-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.noticia-equipos-picker .liga-escudo {
+  width: 18px;
+  height: 18px;
+}
+
+.noticia-foto-preview {
+  position: relative;
+  max-width: 420px;
+}
+
+.noticia-foto-preview img {
+  width: 100%;
+  border-radius: 12px;
+  display: block;
+}
+
+.noticia-foto-preview .btn {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+}
+
+a.filter-chip {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+/* ===== Pestañas de competición (Liga / Copa) ===== */
+.tabs-competicion {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  background: var(--card-bg);
+  border-radius: 14px;
+  box-shadow: var(--shadow-sm);
+  overflow-x: auto;
+  scrollbar-width: none;
+  scroll-snap-type: x proximity;
+}
+
+.tabs-competicion::-webkit-scrollbar {
+  display: none;
+}
+
+.tab-competicion {
+  flex: 1 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 9px 14px;
+  border-radius: 10px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1rem;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--text-muted);
+  text-decoration: none;
+  scroll-snap-align: center;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.tab-competicion:hover {
+  color: var(--text);
+  background: var(--bg);
+}
+
+.tab-competicion.propia .bi {
+  color: var(--red);
+  font-size: 0.8em;
+}
+
+.tab-competicion.active {
+  background: var(--black);
+  color: #fff;
+}
+
+.tab-competicion.active.propia .bi {
+  color: #ffd400;
+}
+
+/* El nombre del rival en "Nuestros partidos" es un enlace dentro de la fila, no una fila enlazada. */
+.result-list .result-row a {
+  display: inline;
+  padding: 0;
+}
+
+.result-list .result-row a:hover {
+  background: none;
+  text-decoration: underline;
+}
+
+.result-row .liga-escudo {
+  width: 30px;
+  height: 30px;
+}

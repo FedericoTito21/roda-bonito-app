@@ -326,8 +326,59 @@ export const ACTAS = {
     },
     observaciones: "",
   },
-};
 
-export function uidsRodaEnActa(acta) {
-  return [...acta.local.jugadores, ...acta.visitante.jugadores].filter((j) => j.uid).map((j) => j.uid);
-}
+  // Jornada 6 · Tecnocasa - Delta Montajes 1-2 Roda Bonito FC
+  gptoBfnNWPYpdP7SUTTg: {
+    jornada: 6,
+    categoria: "Primera",
+    fecha: "30/11/2026",
+    hora: "22:30",
+    campo: "Annex 1",
+    arbitro: "Gerard",
+    local: {
+      nombre: "Tecnocasa - Delta Montajes",
+      goles: 1,
+      jugadores: [
+        { nombre: "Diego Miguel Gomez", dorsal: 19 },
+        { nombre: "Alexis Omar Nicolás Schmit", dorsal: 10 },
+        { nombre: "Marcelo Axl Rotela Ruiz Díaz", dorsal: 5 },
+        { nombre: "Joel Diaz", dorsal: 6 },
+        { nombre: "Vicenç Hurtado López", dorsal: 22, amarillas: 1 },
+        { nombre: "Vicente Hurtado Ruiz", dorsal: 9, goles: 1 },
+        { nombre: "Alex Perez Garcia", dorsal: 23 },
+      ],
+      noJugaron: [
+        "Daniel Rioja Vargas",
+        "Joel Blanco Perez",
+        "Galo Arevalo",
+        "Lucas Ariel Blangino Findlay",
+        "Joaquín Queralt Sáez",
+        "Pau Sevilla Llop",
+        "Jhon Lanneer Moreno Orinochi",
+      ],
+      delegado: "Alexis Omar Nicolás Schmit",
+      entrenador: "",
+    },
+    visitante: {
+      nombre: "Roda Bonito FC",
+      goles: 2,
+      jugadores: [
+        { nombre: "Gerard Salgado", uid: RODA.gerard, dorsal: 8, amarillas: 1, asistencias: 1 },
+        { nombre: "Jordi Carmona", uid: RODA.jordi, dorsal: 10 },
+        { nombre: "Jon Fedi", uid: RODA.jon, dorsal: 9 },
+        { nombre: "Eric Ciruelo", uid: RODA.eric, dorsal: 6 },
+        { nombre: "David Lopez", uid: RODA.david, dorsal: 4 },
+        { nombre: "Arnau Solé", uid: RODA.arnau, dorsal: 7 },
+        { nombre: "Yuri Diaz", uid: RODA.yuri, dorsal: 17 },
+        { nombre: "Fernando Bueno", uid: RODA.nano, dorsal: 99, goles: 1 },
+        { nombre: "Ramon Rius", uid: RODA.ramon, dorsal: 19 },
+        { nombre: "Nico De Manincor", uid: RODA.nico, dorsal: 5 },
+        { nombre: "Carlos Parra", uid: RODA.carlos, dorsal: 21, goles: 1 },
+      ],
+      noJugaron: ["Alan Poveda", "Federico Tito"],
+      delegado: "Eric Ciruelo",
+      entrenador: "Yoe Pacios",
+    },
+    observaciones: "",
+  },
+};

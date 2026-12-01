@@ -8,6 +8,7 @@ import { useUsuarios } from "../hooks/useUsuarios";
 import { ROLE_LABEL, ROLE_BADGE, TIPO_LABEL, TIPO_BADGE } from "../utils/constants";
 import PageHeader from "../components/PageHeader";
 import { EQUIPO_INICIAL, perfilBase } from "../utils/seedTeam";
+import AdminActas from "../components/AdminActas";
 
 function ImportarEquipoInicial({ usuarios }) {
   const [saving, setSaving] = useState(false);
@@ -64,6 +65,8 @@ export default function Admin() {
       <PageHeader eyebrow={`${user.email} · ${ROLE_LABEL[role]}`} title="Administración" />
 
       {role === "admin" && <ImportarEquipoInicial usuarios={usuarios} />}
+
+      {role === "admin" && <AdminActas eventos={eventos} />}
 
       <section className="panel">
         <h2 className="panel-title">

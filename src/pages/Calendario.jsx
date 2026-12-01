@@ -1,10 +1,11 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { Link } from "react-router-dom";
 import { collection, onSnapshot, orderBy, query } from "firebase/firestore";
 import { db } from "../firebase";
 import { useAuth } from "../context/AuthContext";
 import { TIPO_LABEL, TIPO_BADGE, puedeCrear } from "../utils/constants";
 import { aplicarActa, equipos, FILTROS_PARTIDO, hoyISO, marcador, partesFecha, pasaFiltro, tituloEvento } from "../utils/partido";
+import { useActas } from "../data/actasStore";
 import Escudo from "../components/Escudo";
 import DisponibilidadControl from "../components/DisponibilidadControl";
 import PageHeader from "../components/PageHeader";
@@ -13,14 +14,16 @@ const FILTROS = [...FILTROS_PARTIDO, { valor: "entrenamiento", label: "Entrenami
 
 export default function Calendario() {
   const { user, role } = useAuth();
-  const [eventos, setEventos] = useState([]);
+  const [eventosRaw, setEventosRaw] = useState([]);
+  const actas = useActas();
+  const eventos = useMemo(() => eventosRaw.map((e) => aplicarActa(e, actas)), [eventosRaw, actas]);
   const [loading, setLoading] = useState(true);
   const [filtro, setFiltro] = useState("todos");
 
   useEffect(() => {
     const q = query(collection(db, "eventos"), orderBy("fecha", "asc"));
     const unsubscribe = onSnapshot(q, (snap) => {
-      setEventos(snap.docs.map((d) => aplicarActa({ id: d.id, ...d.data() })));
+      setEventosRaw(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
       setLoading(false);
     });
     return unsubscribe;

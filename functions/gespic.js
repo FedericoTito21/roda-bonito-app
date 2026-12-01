@@ -20,6 +20,23 @@ function escudo($, el, base) {
   return absoluta(img.attr("src"), base);
 }
 
+// Las tablas solo traen el escudo a 20x20; la página de cada equipo lo tiene a 100x100.
+export function parseEscudoEquipo(html, base) {
+  const $ = cheerio.load(html);
+  const src = $("img")
+    .map((_, img) => $(img).attr("src"))
+    .get()
+    .find((s) => /\/thumbs\/100x100\//.test(s || ""));
+  return absoluta(src, base);
+}
+
+// Identifica la imagen sin tamaño ni hash: ".../20x20/2/20241002101245853bailengo-ddeeeaa8.jpg"
+// y ".../100x100/2/20241002101245853bailengo-47b27bd6.jpg" dan "20241002101245853bailengo".
+export function claveEscudo(url) {
+  const nombre = (url || "").split("/").pop() || "";
+  return nombre.replace(/-[0-9a-f]{6,}\.\w+$/i, "").replace(/\.\w+$/, "");
+}
+
 // Columnas de cada fila de .table-rank (según la última fila de la cabecera):
 // 0 pos · 1 escudo · 2 equipo · PJ/PG/PE/PP total · casa · fuera · GF · GC · DIF · [S sanción] · Pts
 // Las columnas finales se localizan por su nombre: la federación añadió la columna "S" y desplazó "Pts".
@@ -51,6 +68,7 @@ export function parseClasificacion(html, base) {
       posicion: num($(td[0]).text()),
       equipo,
       escudo: escudo($, td[1], base),
+      equipoUrl: absoluta($(td[2]).find("a").first().attr("href"), base),
       pj: num($(td[col.pj]).text()),
       g: num($(td[col.g]).text()),
       e: num($(td[col.e]).text()),
@@ -71,7 +89,9 @@ export function parseCalendario(html, base) {
   const jornadas = [];
   $("table.table-matchday").each((_, tabla) => {
     const cabecera = limpiar($(tabla).find("thead th").first().text());
-    const m = cabecera.match(/Jornada\s+(\d+)(?:\s*\((\d{2}-\d{2}-\d{4})\))?/i);
+    // "Jornada 3 (12-10-2026)"; en algunas competiciones (Supercopa) la federación muestra
+    // la clave sin traducir: "COM_JOOMBALL_GLOBAL_MATCHDAY_NAME_3 1(13-10-2026)".
+    const m = cabecera.match(/(?:Jornada|MATCHDAY_NAME_\d+)\s+(\d+)\s*(?:\((\d{2}-\d{2}-\d{4})\))?/i);
     if (!m) return;
     const partidos = [];
     $(tabla).find("tbody tr").each((_, tr) => {
@@ -100,7 +120,7 @@ export function parseJornada(html, base) {
   const $ = cheerio.load(html);
   const tabla = $("table.table-matchday").first();
   if (!tabla.length) return null;
-  const titulo = limpiar(tabla.find("thead").first().find("th").first().text());
+  const titulo = limpiar(tabla.find("thead").first().find("th").first().text()).replace(/COM_JOOMBALL_GLOBAL_MATCHDAY_NAME_\d+/i, "Jornada");
   const partidos = [];
   tabla.find("tbody tr").each((_, tr) => {
     const td = $(tr).children("td");

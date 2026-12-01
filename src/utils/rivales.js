@@ -1,4 +1,4 @@
-import { ACTAS } from "../data/actas";
+import { getActas } from "../data/actasStore";
 import { esPropio, slugEquipo } from "./liga";
 
 // Dos slugs son del mismo equipo si coinciden o uno es el nombre abreviado del otro
@@ -29,13 +29,13 @@ function fichaDe(plantilla, nombre) {
 
 // Plantilla, cuerpo técnico y partidos contra Roda Bonito de un equipo,
 // acumulados a partir de las actas transcritas.
-export function perfilDesdeActas(slug) {
+export function perfilDesdeActas(slug, todas = getActas()) {
   const partidos = [];
   const plantilla = [];
   let nombre = null;
   let staff = null;
 
-  const actas = Object.entries(ACTAS).sort(([, a], [, b]) => (fechaActa(a.fecha) < fechaActa(b.fecha) ? -1 : 1));
+  const actas = Object.entries(todas).sort(([, a], [, b]) => (fechaActa(a.fecha) < fechaActa(b.fecha) ? -1 : 1));
   for (const [eventoId, acta] of actas) {
     const lado = [acta.local, acta.visitante].find((eq) => !esPropio(eq.nombre) && mismoSlug(slugEquipo(eq.nombre), slug));
     if (!lado) continue;

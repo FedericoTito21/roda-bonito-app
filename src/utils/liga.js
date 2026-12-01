@@ -21,6 +21,9 @@ const ESCUDOS = [
   ["huevones", "/escudos/huevones_fc.webp"],
   ["metaltech", "/escudos/metaltech_garraf.webp"],
   ["bajitos", "/escudos/bajitosyfuriosos.webp"],
+  ["olivella", "/escudos/ce_nova_olivella_ferdolc.png"],
+  ["dansaires", "/escudos/bar_dansaires_niu_projectes.png"],
+  ["autentico", "/escudos/lautentico_by_francesco.png"],
 ];
 
 export function escudoDe(nombre) {
