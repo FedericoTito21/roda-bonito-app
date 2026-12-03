@@ -2650,3 +2650,16 @@ a.filter-chip {
   font-weight: 500;
   color: var(--text-muted);
 }
+
+/* Reproductor de Suno en Inicio: ancho completo hasta 760px, alto fijo. */
+.suno-player {
+  max-width: 760px;
+}
+
+.suno-player iframe {
+  display: block;
+  width: 100%;
+  height: 240px;
+  border: 0;
+  border-radius: 12px;
+}

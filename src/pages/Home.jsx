@@ -12,7 +12,10 @@ import logo from "../assets/logo.webp";
 import NoticiaCard from "../components/NoticiaCard";
 import { useNoticias } from "../hooks/useNoticias";
 
-const RESULTADO_TXT = { V: "Victoria", E: "Empate", D: "Derrota" };
+// Canción del equipo en Suno (reproductor embebido en Inicio).
+const CANCION_SUNO = "8da374ef-13bc-421b-ad8b-751ad1c7e895";
+
+const RESULTADO_TXT ={ V: "Victoria", E: "Empate", D: "Derrota" };
 
 export default function Home() {
   const [eventosRaw, setEventosRaw] = useState([]);
@@ -156,6 +159,25 @@ export default function Home() {
             </div>
           </div>
         )}
+
+        <div className="dash-card dash-wide">
+          <div className="dash-card-head">
+            <h2><i className="bi bi-music-note-beamed me-2" />Dale Roda</h2>
+            <a href={`https://suno.com/song/${CANCION_SUNO}`} target="_blank" rel="noopener noreferrer" className="small fw-semibold">
+              Abrir en Suno
+            </a>
+          </div>
+          <div className="suno-player">
+            <iframe
+              src={`https://suno.com/embed/${CANCION_SUNO}`}
+              title="Dale Roda, la canción del equipo (Suno)"
+              allow="autoplay; encrypted-media; fullscreen"
+              allowFullScreen
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+            />
+          </div>
+        </div>
       </div>
     </div>
   );
