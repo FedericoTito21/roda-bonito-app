@@ -109,7 +109,7 @@ function NavItems({ isStaff, user, miFicha, perfil, logout, onNavigate }) {
       <li className="nav-item"><NavLink className={navItemCls} to="/plantilla" {...dismissAttr}>Plantilla</NavLink></li>
       <li className="nav-item"><NavLink className={navItemCls} to="/estadisticas" {...dismissAttr}>Estadísticas</NavLink></li>
       <li className="nav-item"><NavLink className={navItemCls} to="/historia" {...dismissAttr}>Historia</NavLink></li>
-      {isStaff && <li className="nav-item"><NavLink className={navItemCls} to="/pizarra" {...dismissAttr}>Pizarra</NavLink></li>}
+      {user && perfil && <li className="nav-item"><NavLink className={navItemCls} to="/pizarra" {...dismissAttr}>Pizarra</NavLink></li>}
       {isStaff && <li className="nav-item"><NavLink className={navItemCls} to="/admin" {...dismissAttr}>Admin</NavLink></li>}
       {user ? (
         <>

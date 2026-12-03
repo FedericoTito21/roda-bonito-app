@@ -7,8 +7,11 @@ import EscudoEquipo from "../components/EscudoEquipo";
 import { esPropio, nombreEquipo, rutaEquipo, slugEquipo } from "../utils/liga";
 import { mismoSlug, partidosDeEquipo, perfilDesdeActas } from "../utils/rivales";
 import { useActas } from "../data/actasStore";
+import { etiquetaLiga } from "./Liga";
 
-const TIPO_COMP = { liga: "Liga", copa: "Copa", "copa-grupo": "Copa" }; // las divisiones muestran su nombre
+const TIPO_COMP = { liga: "Liga", copa: "Copa", "copa-grupo": "Copa" };
+// Nombre corto: "Liga", "Copa" o la división ("Segona", "Tercera A", "Supercopa").
+const nombreComp = (comp) => TIPO_COMP[comp.tipo] || etiquetaLiga(comp);
 
 export default function EquipoRival() {
   const { slug } = useParams();
@@ -55,7 +58,7 @@ export default function EquipoRival() {
           <div className="equipo-tags">
             {enCompeticiones.map(({ comp, fila }) => (
               <Link key={comp.id} to={comp.tipo === "division" ? `/liga/${comp.id}` : comp.tipo === "copa-grupo" ? `/copa/${comp.id}` : `/${comp.tipo}`} className={`equipo-tag tipo-${comp.tipo}`}>
-                {TIPO_COMP[comp.tipo] || comp.nombre}
+                {nombreComp(comp)}
                 {fila.pj > 0 && ` · ${fila.posicion}º`}
               </Link>
             ))}
@@ -91,7 +94,8 @@ function ResumenCompeticion({ comp, fila }) {
     <div className="liga-propia mb-3">
       <div className="liga-propia-pos">
         <span>{empezada ? `${fila.posicion}º` : "—"}</span>
-        <small>{TIPO_COMP[comp.tipo] || comp.nombre} · {empezada ? `de ${comp.clasificacion.length}` : "sin empezar"}</small>
+        <small>{nombreComp(comp)}</small>
+        <small>{empezada ? `de ${comp.clasificacion.length}` : "sin empezar"}</small>
       </div>
       <div className="liga-propia-datos">
         <Dato valor={fila.pts} label="Puntos" destacado />
@@ -214,7 +218,20 @@ function Resultados({ comp, slug }) {
     <section className="panel">
       <h2 className="panel-title"><i className="bi bi-calendar2-week" />{TIPO_COMP[comp.tipo] || comp.nombre}</h2>
       <ul className="result-list">
-        {partidos.map((p) => (
+        {partidos.map((p) =>
+          /descansa/i.test(p.rival) ? (
+            // Jornada libre: la federación la publica como un partido contra "Descansa".
+            <li key={p.jornada}>
+              <div className="result-row text-muted">
+                <span className="jornada-num">J{p.jornada}</span>
+                <span className="result-descanso"><i className="bi bi-cup-hot" /></span>
+                <div className="flex-fill min-w-0">
+                  <div className="fw-semibold">Jornada de descanso</div>
+                  <div className="small">{p.fecha}</div>
+                </div>
+              </div>
+            </li>
+          ) : (
           <li key={p.jornada}>
             <div className="result-row">
               <span className="jornada-num">J{p.jornada}</span>
@@ -230,11 +247,12 @@ function Resultados({ comp, slug }) {
                   {p.resultado.letra} {p.resultado.gf}-{p.resultado.gc}
                 </span>
               ) : (
-                <span className="text-muted small">Por jugar</span>
+                <span className="text-muted small text-nowrap">Por jugar</span>
               )}
             </div>
           </li>
-        ))}
+          )
+        )}
       </ul>
     </section>
   );

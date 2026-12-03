@@ -24,6 +24,22 @@ const ESCUDOS = [
   ["olivella", "/escudos/ce_nova_olivella_ferdolc.png"],
   ["dansaires", "/escudos/bar_dansaires_niu_projectes.png"],
   ["autentico", "/escudos/lautentico_by_francesco.png"],
+  ["perroflautas", "/escudos/atletico_perroflautas.png"],
+  ["leverkolocon", "/escudos/bayern_leverkolocon.png"],
+  ["la banda", "/escudos/la_banda_fc.png"],
+  ["pico pala", "/escudos/pico_pala.png"],
+  ["bailengo", "/escudos/bailengo.png"],
+  ["giner", "/escudos/autoescola_giner.png"],
+  ["conocidos", "/escudos/bayern_de_los_conocidos.png"],
+  ["ateneu", "/escudos/atletic_club_ateneu_vilanovi.png"],
+  ["bicolor", "/escudos/la_bicolor.png"],
+  ["medirflash", "/escudos/fc_medirflash.png"],
+  ["bellakeo", "/escudos/rayo_bellakeo.png"],
+  ["templo", "/escudos/el_templo.png"],
+  ["ac frio", "/escudos/ac_frio.png"],
+  ["kongitos", "/escudos/kongitos_fc.png"],
+  ["premier team", "/escudos/premier_team.png"],
+  ["bonsi", "/escudos/bonsi_fc.png"],
 ];
 
 export function escudoDe(nombre) {

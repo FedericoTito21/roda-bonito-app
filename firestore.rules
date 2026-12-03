@@ -84,6 +84,17 @@ service cloud.firestore {
       allow read, write: if isAdmin();
     }
 
+    // Jugadas de la pizarra táctica: las ve y crea cualquier miembro; las borra su autor o el staff.
+    match /jugadas/{id} {
+      allow read: if miRol() != null;
+      allow create: if miRol() != null
+        && request.resource.data.autorUid == request.auth.uid
+        && request.resource.data.nombre is string
+        && request.resource.data.datos is string
+        && request.resource.data.datos.size() < 200000;
+      allow delete: if isStaff() || (isSignedIn() && resource.data.autorUid == request.auth.uid);
+    }
+
     match /tableros/{id} {
       allow read: if isStaff();
       allow create, update, delete: if isStaff();

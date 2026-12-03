@@ -13,7 +13,7 @@ function formatActualizado(ts) {
 }
 
 // Nombre corto de cada pestaña.
-function etiquetaLiga(c) {
+export function etiquetaLiga(c) {
   const n = c.nombre || "";
   if (/supercopa/i.test(n)) return "Supercopa";
   const grupo = n.match(/Grup\w*\s+(\w+)/i)?.[1];
@@ -290,10 +290,15 @@ function Jornadas({ jornadas }) {
   );
 }
 
+const esDescanso = (nombre) => /^descansa$/i.test((nombre || "").trim());
+
 function ListaPartidos({ partidos }) {
+  // La federación publica la jornada libre como un partido contra "Descansa": va al final, como nota.
+  const descansan = partidos.flatMap((p) => (esDescanso(p.visitante) ? [p.local] : esDescanso(p.local) ? [p.visitante] : []));
+  const jugados = partidos.filter((p) => !esDescanso(p.local) && !esDescanso(p.visitante));
   return (
     <ul className="jornada-list">
-      {partidos.map((p, i) => (
+      {jugados.map((p, i) => (
         <li key={i} className={esPropio(p.local) || esPropio(p.visitante) ? "propio" : ""}>
           <div className="jornada-equipo local">
             <Link to={rutaEquipo(p.local)} className="text-reset">{nombreEquipo(p.local)}</Link>
@@ -310,6 +315,12 @@ function ListaPartidos({ partidos }) {
               {p.campo && ` · ${p.campo}`}
             </div>
           )}
+        </li>
+      ))}
+      {descansan.map((equipo) => (
+        <li key={`descansa-${equipo}`} className={`jornada-descanso ${esPropio(equipo) ? "propio" : ""}`}>
+          <EscudoEquipo nombre={equipo} />
+          <span><Link to={rutaEquipo(equipo)} className="text-reset fw-semibold">{nombreEquipo(equipo)}</Link> descansa esta jornada</span>
         </li>
       ))}
     </ul>
@@ -329,6 +340,17 @@ function NuestrosPartidos({ jornadas }) {
         {nuestros.map(({ j, p }) => {
           const local = esPropio(p.local);
           const rival = local ? p.visitante : p.local;
+          if (esDescanso(rival)) {
+            return (
+              <li key={j.numero}>
+                <div className="result-row text-muted">
+                  <span className="jornada-num">J{j.numero}</span>
+                  <span className="result-descanso"><i className="bi bi-cup-hot" /></span>
+                  <div className="flex-fill fw-semibold">Jornada de descanso</div>
+                </div>
+              </li>
+            );
+          }
           let chip = null;
           if (p.resultado) {
             const [gl, gv] = p.resultado.split("-").map(Number);
@@ -347,7 +369,7 @@ function NuestrosPartidos({ jornadas }) {
                   </div>
                   <div className="text-muted small">{p.fecha}{p.campo && ` · ${p.campo}`}</div>
                 </div>
-                {chip || <span className="text-muted small">Por jugar</span>}
+                {chip || <span className="text-muted small text-nowrap">Por jugar</span>}
               </div>
             </li>
           );

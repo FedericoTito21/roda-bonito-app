@@ -14,7 +14,7 @@ import Estadisticas from "./pages/Estadisticas";
 import Historia from "./pages/Historia";
 import Login from "./pages/Login";
 import Admin from "./pages/Admin";
-import Pizarra from "./pages/Pizarra";
+import PizarraTacticaPagina from "./pages/PizarraTactica";
 import Liga, { Copa } from "./pages/Liga";
 import EquipoRival from "./pages/EquipoRival";
 import NoEncontrado from "./components/NoEncontrado";
@@ -57,7 +57,8 @@ export default function App() {
               <Route path="/historia" element={<Historia />} />
               <Route path="/login" element={<Login />} />
               <Route path="/admin" element={<Admin />} />
-              <Route path="/pizarra" element={<Pizarra />} />
+              <Route path="/pizarra" element={<PizarraTacticaPagina />} />
+              <Route path="/pizarra/alineaciones" element={<Navigate to="/pizarra" replace />} />
               <Route path="*" element={<NoEncontrado />} />
             </Routes>
           </PerfilGate>
