@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { getDownloadURL, ref, uploadBytes } from "firebase/storage";
-import { storage } from "../firebase";
+import { storage } from "../storage";
 
 export default function SubirFoto({ uid, onUploaded }) {
   const [subiendo, setSubiendo] = useState(false);

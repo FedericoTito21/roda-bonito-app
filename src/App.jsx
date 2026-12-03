@@ -1,29 +1,33 @@
+import { lazy, Suspense } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import "./App.css";
 import { AuthProvider } from "./context/AuthContext";
 import PerfilGate from "./components/PerfilGate";
 import Nav from "./components/Nav";
 import Home from "./pages/Home";
-import Calendario from "./pages/Calendario";
-import CrearEvento from "./pages/CrearEvento";
-import EventoDetalle from "./pages/EventoDetalle";
-import Plantilla from "./pages/Plantilla";
-import JugadorFicha from "./pages/JugadorFicha";
-import CompletarPerfil from "./pages/CompletarPerfil";
-import Estadisticas from "./pages/Estadisticas";
-import Historia from "./pages/Historia";
-import Login from "./pages/Login";
-import Admin from "./pages/Admin";
-import PizarraTacticaPagina from "./pages/PizarraTactica";
-import Liga, { Copa } from "./pages/Liga";
-import EquipoRival from "./pages/EquipoRival";
 import NoEncontrado from "./components/NoEncontrado";
 import RedirigirDivision from "./components/RedirigirDivision";
 import SincronizarSemillas from "./components/SincronizarSemillas";
-import Noticias from "./pages/Noticias";
-import NoticiaDetalle from "./pages/NoticiaDetalle";
-import NoticiaEditor from "./pages/NoticiaEditor";
-import logo from "./assets/logo.png";
+import logo from "./assets/logo.webp";
+
+// Cada sección se descarga al abrirla; Inicio va en el paquete principal.
+const Calendario = lazy(() => import("./pages/Calendario"));
+const CrearEvento = lazy(() => import("./pages/CrearEvento"));
+const EventoDetalle = lazy(() => import("./pages/EventoDetalle"));
+const Plantilla = lazy(() => import("./pages/Plantilla"));
+const JugadorFicha = lazy(() => import("./pages/JugadorFicha"));
+const CompletarPerfil = lazy(() => import("./pages/CompletarPerfil"));
+const Estadisticas = lazy(() => import("./pages/Estadisticas"));
+const Historia = lazy(() => import("./pages/Historia"));
+const Login = lazy(() => import("./pages/Login"));
+const Admin = lazy(() => import("./pages/Admin"));
+const PizarraTacticaPagina = lazy(() => import("./pages/PizarraTactica"));
+const EquipoRival = lazy(() => import("./pages/EquipoRival"));
+const Noticias = lazy(() => import("./pages/Noticias"));
+const NoticiaDetalle = lazy(() => import("./pages/NoticiaDetalle"));
+const NoticiaEditor = lazy(() => import("./pages/NoticiaEditor"));
+const Liga = lazy(() => import("./pages/Liga"));
+const Copa = lazy(() => import("./pages/Liga").then((m) => ({ default: m.Copa })));
 
 export default function App() {
   return (
@@ -33,6 +37,7 @@ export default function App() {
         <Nav />
         <main>
           <PerfilGate>
+            <Suspense fallback={<div className="page text-muted">Cargando…</div>}>
             <Routes>
               <Route path="/" element={<Home />} />
               <Route path="/calendario" element={<Calendario />} />
@@ -61,6 +66,7 @@ export default function App() {
               <Route path="/pizarra/alineaciones" element={<Navigate to="/pizarra" replace />} />
               <Route path="*" element={<NoEncontrado />} />
             </Routes>
+            </Suspense>
           </PerfilGate>
         </main>
         <footer className="site-footer">

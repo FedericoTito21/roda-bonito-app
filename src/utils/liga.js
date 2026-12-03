@@ -1,4 +1,4 @@
-import logo from "../assets/logo.png";
+import logo from "../assets/logo.webp";
 
 export const esPropio = (nombre) => /roda\s+bonito/i.test(nombre || "");
 

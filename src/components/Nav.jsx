@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { NavLink, useLocation } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
-import logo from "../assets/logo.png";
+import logo from "../assets/logo.webp";
 
 const navItemCls = ({ isActive }) => `nav-link${isActive ? " active fw-semibold" : ""}`;
 

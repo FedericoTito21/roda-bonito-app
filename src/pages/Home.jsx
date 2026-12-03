@@ -8,7 +8,7 @@ import { aplicarActa, esPartido, formatLarga, hoyISO, marcador, partesFecha, res
 import { useActas } from "../data/actasStore";
 import DisponibilidadControl from "../components/DisponibilidadControl";
 import Matchup from "../components/Matchup";
-import logo from "../assets/logo.png";
+import logo from "../assets/logo.webp";
 import NoticiaCard from "../components/NoticiaCard";
 import { useNoticias } from "../hooks/useNoticias";
 
